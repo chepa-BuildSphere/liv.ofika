@@ -142,7 +142,7 @@ export function DeliveryDisputeSection({
         >
           <input type="hidden" name="deliveryId" value={deliveryId} />
           <h3 className="font-semibold text-xs text-warning uppercase tracking-wide">
-            Ouverture d'un dossier de litige
+            Ouverture d&apos;un dossier de litige
           </h3>
           <div>
             <label htmlFor="reason" className="block text-xs font-medium text-ink">

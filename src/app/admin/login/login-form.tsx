@@ -4,50 +4,58 @@ import { useActionState, useState } from "react";
 import { loginAction, type LoginState } from "../actions";
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon, SpinnerIcon } from "@/components/icons";
 
+// text-base sur mobile : évite le zoom automatique d'iOS au focus.
+const inputClass =
+  "h-12 w-full rounded-[8px] border border-[#EAEAEA] bg-white pl-10 text-base text-[#111111] placeholder:text-[#A1A1AA] transition-colors focus:border-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20 sm:h-11 sm:bg-[#FBFBFA] sm:text-sm sm:focus:bg-white";
+
+const labelClass = "block text-sm font-medium text-[#111111] sm:text-xs sm:font-bold sm:uppercase sm:tracking-wider";
+
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      {/* Champ E-mail */}
+    <form action={action} className="flex flex-col gap-5 sm:gap-4">
       <div className="space-y-1.5">
-        <label className="block text-xs font-bold uppercase tracking-wider text-[#111111]">
-          E-mail Super Admin
+        <label htmlFor="admin-email" className={labelClass}>
+          E-mail
         </label>
         <div className="relative">
-          <MailIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#787774]" />
+          <MailIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787774]" />
           <input
+            id="admin-email"
             name="email"
             type="email"
+            inputMode="email"
             autoComplete="username"
+            autoCapitalize="none"
             required
             defaultValue={state.email ?? "krs@ofika.com"}
             placeholder="superadmin@ofika.ci"
-            className="w-full h-11 rounded-lg border border-[#EAEAEA] bg-[#FBFBFA] pl-9 pr-3 text-xs text-[#111111] placeholder:text-[#787774] focus:border-[#C2410C] focus:bg-white focus:outline-none transition-colors"
+            className={`${inputClass} pr-3.5`}
           />
         </div>
       </div>
 
-      {/* Champ Mot de passe */}
       <div className="space-y-1.5">
-        <label className="block text-xs font-bold uppercase tracking-wider text-[#111111]">
+        <label htmlFor="admin-password" className={labelClass}>
           Mot de passe
         </label>
         <div className="relative">
-          <LockIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#787774]" />
+          <LockIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#787774]" />
           <input
+            id="admin-password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            placeholder="••••••••••••"
-            className="w-full h-11 rounded-lg border border-[#EAEAEA] bg-[#FBFBFA] pl-9 pr-10 text-xs text-[#111111] placeholder:text-[#787774] focus:border-[#C2410C] focus:bg-white focus:outline-none transition-colors"
+            placeholder="••••••••"
+            className={`${inputClass} pr-12`}
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#787774] hover:text-[#111111] transition-colors"
+            className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#787774] transition-colors hover:text-[#111111]"
             aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           >
             {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
@@ -56,7 +64,7 @@ export function LoginForm() {
       </div>
 
       {state.error && (
-        <div role="alert" className="rounded-lg border border-[#DC2626]/20 bg-[#FEF2F2] p-3 text-xs font-medium text-[#DC2626]">
+        <div role="alert" className="rounded-[8px] bg-[#FDEBEC] p-3 text-sm font-medium text-[#9F2F2D] sm:text-xs">
           {state.error}
         </div>
       )}
@@ -64,15 +72,15 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#C2410C] text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-all hover:bg-[#9A3412] active:scale-98 disabled:opacity-60"
+        className="mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#111111] text-base font-medium text-white transition-all hover:bg-[#2F3437] active:scale-[0.98] disabled:opacity-60 sm:h-11 sm:text-sm"
       >
         {pending ? (
           <>
             <SpinnerIcon className="h-4 w-4" />
-            <span>Authentification en cours…</span>
+            <span>Connexion…</span>
           </>
         ) : (
-          <span>Accéder au back-office</span>
+          <span>Se connecter</span>
         )}
       </button>
     </form>

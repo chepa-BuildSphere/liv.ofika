@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth/user-session";
 import { getCachedPlatformPrice } from "@/lib/billing/public-price";
 import { CompanyRegisterForm } from "./company-register-form";
 import { Wordmark } from "@/components/wordmark";
-import { ShieldCheckIcon, CheckCircleIcon, ArrowRightIcon } from "@/components/icons";
+import { ShieldCheckIcon, CheckCircleIcon } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: "Inscription Business — Ofika Delivery",
@@ -19,18 +19,18 @@ export default async function RegisterCompanyPage() {
   const formattedPrice = pricePerDelivery.toLocaleString("fr-FR");
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#FBFBFA] text-[#111111]">
-      {/* Texture douce */}
+    <div className="relative flex min-h-[100svh] flex-col bg-white text-[#111111] sm:bg-[#FBFBFA]">
+      {/* Texture douce (desktop uniquement) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.03]"
+        className="pointer-events-none absolute inset-0 z-0 hidden opacity-[0.03] sm:block"
         style={{
           background: "radial-gradient(720px circle at 50% 0%, #C2410C 0%, transparent 70%)",
         }}
       />
 
       {/* Header */}
-      <header className="relative z-10 border-b border-[#EAEAEA] bg-[#FBFBFA]/80 px-6 py-4 backdrop-blur-sm">
+      <header className="relative z-10 px-5 py-4 sm:border-b sm:border-[#EAEAEA] sm:bg-[#FBFBFA]/80 sm:px-6 sm:backdrop-blur-sm">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <Link href="/" className="transition-opacity hover:opacity-85">
             <Wordmark className="text-base" />
@@ -48,25 +48,24 @@ export default async function RegisterCompanyPage() {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 mx-auto w-full max-w-xl flex-1 px-4 py-10 sm:px-6">
+      <main className="relative z-10 mx-auto w-full max-w-xl flex-1 px-5 pb-10 pt-4 sm:px-6 sm:py-10">
         <div className="space-y-6">
           {/* Titre et proposition de valeur */}
-          <div className="space-y-2 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#C2410C]/20 bg-[#FFF7ED] px-3 py-1 font-mono text-[11px] font-semibold text-[#C2410C]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C] animate-pulse" />
+          <div className="space-y-1.5 sm:space-y-2">
+            <div className="hidden items-center gap-1.5 rounded-full border border-[#C2410C]/20 bg-[#FFF7ED] px-3 py-1 font-mono text-[11px] font-semibold text-[#C2410C] sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#C2410C]" />
               Ouverture de compte Business instantanée
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111]">
-              Créez votre compte entreprise
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-[#111111] sm:text-3xl sm:font-extrabold">
+              Créer un compte entreprise
             </h1>
-            <p className="text-xs sm:text-sm text-[#787774] leading-relaxed">
-              Sécurisez vos tournées de livraison à Abidjan et en Côte d&apos;Ivoire.
-              Bénéficiez du système de preuve par QR code et code de remise bilatéral.
+            <p className="text-sm leading-relaxed text-[#787774]">
+              {formattedPrice} F CFA / livraison validée · 0 F d&apos;abonnement · Sans engagement.
             </p>
           </div>
 
-          {/* Avantages clés sous forme de chips */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          {/* Avantages clés sous forme de chips (desktop uniquement) */}
+          <div className="hidden grid-cols-3 gap-2 text-xs sm:grid">
             <div className="flex items-center gap-2 rounded-[8px] border border-[#EAEAEA] bg-white p-2.5">
               <CheckCircleIcon className="h-4 w-4 shrink-0 text-[#15803D]" />
               <span className="font-medium text-[#111111]">{formattedPrice} F CFA / livraison livrée</span>
@@ -81,20 +80,20 @@ export default async function RegisterCompanyPage() {
             </div>
           </div>
 
-          {/* Carte du formulaire */}
-          <div className="rounded-[12px] border border-[#EAEAEA] bg-white p-5 shadow-[0_2px_8px_rgba(0,0,0,0.03)] sm:p-8">
+          {/* Formulaire : sans carte sur mobile, carte sur desktop */}
+          <div className="sm:rounded-[12px] sm:border sm:border-[#EAEAEA] sm:bg-white sm:p-8 sm:shadow-[0_2px_8px_rgba(0,0,0,0.03)]">
             <CompanyRegisterForm pricePerDelivery={pricePerDelivery} />
           </div>
 
           {/* Redirection vers le portail livreur */}
-          <div className="rounded-[10px] border border-[#EAEAEA] bg-[#FBFBFA] p-4 text-center">
-            <p className="text-xs text-[#787774]">
-              Vous êtes coursier ou livreur mandaté par une entreprise ?{" "}
+          <div className="pt-2 text-center sm:rounded-[10px] sm:border sm:border-[#EAEAEA] sm:bg-[#FBFBFA] sm:p-4">
+            <p className="text-sm text-[#787774] sm:text-xs">
+              Vous êtes livreur ?{" "}
               <Link
                 href="/courier/login"
                 className="font-semibold text-[#C2410C] hover:underline"
               >
-                Accédez à votre espace livreur →
+                Accéder à l&apos;espace livreur →
               </Link>
             </p>
           </div>
@@ -105,7 +104,7 @@ export default async function RegisterCompanyPage() {
         </Suspense>
       </main>
 
-      <footer className="relative z-10 border-t border-[#EAEAEA] py-4 text-center text-xs text-[#787774]">
+      <footer className="relative z-10 hidden border-t border-[#EAEAEA] py-4 text-center text-xs text-[#787774] sm:block">
         <div className="mx-auto max-w-5xl px-4">
           Ofika Delivery · Plateforme logistique B2B sécurisée · Abidjan, Côte d&apos;Ivoire
         </div>

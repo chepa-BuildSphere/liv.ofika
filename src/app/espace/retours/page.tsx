@@ -11,6 +11,7 @@ import {
   AlertTriangleIcon,
   ChevronRightIcon,
 } from "@/components/icons";
+import { PageTipBanner } from "@/components/onboarding/page-tip-banner";
 import { ReturnsClient } from "./returns-client";
 
 export const metadata: Metadata = { title: "Réception des Retours au Dépôt — Ofika Delivery" };
@@ -44,6 +45,25 @@ export default function ReturnsPage() {
         </div>
       </div>
 
+      <PageTipBanner
+        tipKey="espace_retours"
+        title="Comment clôturer les retours en fin de journée"
+        items={[
+          {
+            step: "01 · DÉCLARATION",
+            label: "Quand un client refuse ou est absent, le livreur bascule le colis en « Retour au dépôt ».",
+          },
+          {
+            step: "02 · CONTRÔLE",
+            label: "Au magasin, vérifiez l'état physique du colis (Bon état ou Endommagé) avant de le valider.",
+          },
+          {
+            step: "03 · LIBÉRATION",
+            label: "La validation libère immédiatement la responsabilité du livreur et facture 0 F CFA.",
+          },
+        ]}
+      />
+
       <Suspense
         fallback={
           <div className="flex h-48 items-center justify-center">
@@ -63,17 +83,25 @@ export default function ReturnsPage() {
 async function ReturnsContent() {
   const user = await requireUser();
 
+  let data: Awaited<ReturnType<typeof listReturningDeliveriesGroupedByCourier>> | null = null;
+  let forbiddenMessage: string | null = null;
   try {
-    const data = await listReturningDeliveriesGroupedByCourier(db, user);
-    return <ReturnsClient groups={data.groups} recentReceived={data.recentReceived} />;
+    data = await listReturningDeliveriesGroupedByCourier(db, user);
   } catch (e) {
     if (e instanceof DeliveryError && e.code === "FORBIDDEN") {
-      return (
-        <div role="alert" className="rounded-xl border border-[#B45309]/20 bg-[#FFFBEB] p-5 text-xs text-[#B45309]">
-          {e.message}
-        </div>
-      );
+      forbiddenMessage = e.message;
+    } else {
+      throw e;
     }
-    throw e;
   }
+
+  if (forbiddenMessage !== null) {
+    return (
+      <div role="alert" className="rounded-xl border border-[#B45309]/20 bg-[#FFFBEB] p-5 text-xs text-[#B45309]">
+        {forbiddenMessage}
+      </div>
+    );
+  }
+
+  return <ReturnsClient groups={data?.groups ?? []} recentReceived={data?.recentReceived ?? []} />;
 }

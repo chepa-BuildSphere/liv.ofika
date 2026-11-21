@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { auditEvents, deliveries, users } from "@/db/schema";
+import { auditEvents, deliveries } from "@/db/schema";
 import type { Executor } from "@/lib/audit";
 
 export type InAppNotificationSeverity = "success" | "warning" | "danger" | "info";

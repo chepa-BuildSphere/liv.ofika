@@ -237,6 +237,7 @@ function DeliveryQrPanel({
   // Preuve photo MVP 1
   const [photoDataUrl, setPhotoDataUrl] = useState<string>("");
   const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const rowError =
     verifyState.status === "error" && verifyState.deliveryId === deliveryId
@@ -246,12 +247,13 @@ function DeliveryQrPanel({
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPhotoError(null);
     setCompressingPhoto(true);
     try {
       const dataUrl = await compressImageToDataUrl(file);
       setPhotoDataUrl(dataUrl);
     } catch (err) {
-      alert((err as Error).message || "Erreur de traitement de la photo.");
+      setPhotoError((err as Error).message || "Erreur de traitement de la photo.");
     } finally {
       setCompressingPhoto(false);
     }
@@ -466,6 +468,11 @@ function DeliveryQrPanel({
             className="w-full text-[11px] text-ink-muted file:mr-2 file:rounded file:border-0 file:bg-[#111111] file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-white"
           />
           {compressingPhoto && <p className="text-[10px] text-ink-muted animate-pulse">Compression de la photo…</p>}
+          {photoError && (
+            <p role="alert" className="text-[11px] font-medium text-[#DC2626]">
+              {photoError}
+            </p>
+          )}
         </div>
       )}
 

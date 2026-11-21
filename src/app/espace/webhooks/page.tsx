@@ -32,20 +32,29 @@ export default function WebhooksPage() {
 async function WebhooksContent() {
   const user = await requireUser();
 
+  let endpoints: Awaited<ReturnType<typeof listWebhookEndpoints>> = [];
+  let deliveries: Awaited<ReturnType<typeof listWebhookDeliveries>> = [];
+  let forbiddenMessage: string | null = null;
   try {
-    const [endpoints, deliveries] = await Promise.all([
+    [endpoints, deliveries] = await Promise.all([
       listWebhookEndpoints(db, user),
       listWebhookDeliveries(db, user, 50),
     ]);
-    return <WebhooksClient endpoints={endpoints} deliveries={deliveries} />;
   } catch (e) {
     if (e instanceof WebhookError && e.code === "FORBIDDEN") {
-      return (
-        <p role="alert" className="mt-6 rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
-          {e.message}
-        </p>
-      );
+      forbiddenMessage = e.message;
+    } else {
+      throw e;
     }
-    throw e;
   }
+
+  if (forbiddenMessage !== null) {
+    return (
+      <p role="alert" className="mt-6 rounded-lg border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
+        {forbiddenMessage}
+      </p>
+    );
+  }
+
+  return <WebhooksClient endpoints={endpoints} deliveries={deliveries} />;
 }

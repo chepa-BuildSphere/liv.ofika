@@ -31,7 +31,7 @@ async function LitigesView() {
           Gestion des Litiges &amp; Réclamations
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Suivi centralisé des contestations de livraison, avaries de colis et anomalies d'encaissement.
+          Suivi centralisé des contestations de livraison, avaries de colis et anomalies d&apos;encaissement.
         </p>
       </div>
 

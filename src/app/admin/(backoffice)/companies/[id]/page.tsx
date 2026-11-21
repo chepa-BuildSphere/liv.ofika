@@ -10,14 +10,11 @@ import { getAdminCompanyBillingOverview } from "@/lib/billing/billing";
 import { getRequestMeta } from "@/lib/request-meta";
 import { logSupportView } from "@/lib/support/support-view";
 import {
-  BuildingOfficeIcon,
   ChevronRightIcon,
   CheckCircleIcon,
   ClockIcon,
   ShieldCheckIcon,
-  PhoneIcon,
   UsersIcon,
-  ReceiptIcon,
 } from "@/components/icons";
 import { BillingSection } from "./billing-section";
 import { RegenerateLink } from "./regenerate-link";

@@ -14,6 +14,7 @@ export type RegisterState = {
   status?: "idle" | "error";
   errors?: RegisterFieldErrors;
   generalError?: string;
+  termsError?: string;
   values?: Partial<Record<keyof RegisterCompanyInput, string>>;
 };
 
@@ -28,6 +29,7 @@ export async function registerCompanyAction(
   const adminPhone = String(formData.get("adminPhone") ?? "");
   const password = String(formData.get("password") ?? "");
   const passwordConfirmation = String(formData.get("passwordConfirmation") ?? "");
+  const acceptedTerms = formData.get("acceptTerms") === "on";
 
   const values = {
     companyName,
@@ -36,6 +38,15 @@ export async function registerCompanyAction(
     adminEmail,
     adminPhone,
   };
+
+  // Vérification côté serveur : la case "required" du navigateur peut être contournée.
+  if (!acceptedTerms) {
+    return {
+      status: "error",
+      termsError: "Vous devez accepter les conditions de service pour créer un compte.",
+      values,
+    };
+  }
 
   const result = await registerCompanyWithAdmin(
     db,

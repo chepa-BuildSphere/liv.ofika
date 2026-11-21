@@ -5,6 +5,7 @@ import { companies } from "@/db/schema";
 import { can, userActor } from "@/lib/auth/permissions";
 import { requireUser } from "@/lib/auth/user-session";
 import { getRecentNotifications } from "@/lib/notifications/notifications";
+import { EspaceOnboardingProvider } from "@/components/onboarding/espace-onboarding-provider";
 import { userLogoutAction } from "./actions";
 import { NotificationBell } from "./notification-bell";
 import { EspaceSidebarNav } from "./espace-nav";
@@ -14,16 +15,18 @@ import { EspaceSidebarNav } from "./espace-nav";
 // la navigation latérale dynamique et l'authentification sont encapsulées dans Suspense.
 export default function EspaceLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row bg-[#FBFBFA] text-[#111111]">
-      <Suspense fallback={<EspaceSidebarSkeleton />}>
-        <AsyncEspaceSidebar />
-      </Suspense>
-      <div className="flex flex-1 flex-col overflow-y-auto">
-        <main className="mx-auto w-full max-w-6xl p-4 sm:p-8 lg:p-10">
-          {children}
-        </main>
+    <EspaceOnboardingProvider>
+      <div className="flex min-h-screen flex-col lg:flex-row bg-[#FBFBFA] text-[#111111]">
+        <Suspense fallback={<EspaceSidebarSkeleton />}>
+          <AsyncEspaceSidebar />
+        </Suspense>
+        <div className="flex flex-1 flex-col overflow-y-auto">
+          <main className="mx-auto w-full max-w-6xl p-4 sm:p-8 lg:p-10">
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </EspaceOnboardingProvider>
   );
 }
 
@@ -62,6 +65,8 @@ async function AsyncEspaceSidebar() {
 
   return (
     <EspaceSidebarNav
+      companyId={user.companyId}
+      userId={user.id}
       companyName={user.companyName}
       userName={user.name}
       userRoles={user.roles}

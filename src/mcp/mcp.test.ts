@@ -199,4 +199,30 @@ describe("Ofika Delivery — Serveur MCP (Model Context Protocol)", () => {
 
     expect(res?.error?.code).toBe(-32601);
   });
+
+  it("Isolation HTTP multi-tenant : ignore process.env.OFIKA_API_KEY quand disableEnvFallback=true", async () => {
+    const prev = process.env.OFIKA_API_KEY;
+    process.env.OFIKA_API_KEY = "ofk_test_env_should_not_leak";
+    try {
+      const res = await dispatchMcpRequest(
+        {
+          jsonrpc: "2.0",
+          id: 11,
+          method: "tools/call",
+          params: {
+            name: "ofika_list_deliveries",
+            arguments: {},
+          },
+        },
+        { apiKeyToken: null, disableEnvFallback: true },
+      );
+
+      const result = res?.result as { isError: boolean; content: Array<{ text: string }> };
+      expect(result.isError).toBe(true);
+      expect(result.content[0].text).toContain("Cle API manquante");
+    } finally {
+      if (prev === undefined) delete process.env.OFIKA_API_KEY;
+      else process.env.OFIKA_API_KEY = prev;
+    }
+  });
 });

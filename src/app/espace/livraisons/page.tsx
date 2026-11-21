@@ -17,8 +17,8 @@ import { formatPhone } from "@/lib/validation";
 import {
   PackageIcon,
   ChevronRightIcon,
-  SearchIcon,
 } from "@/components/icons";
+import { PageTipBanner } from "@/components/onboarding/page-tip-banner";
 import { CreateDeliveryForm } from "./create-delivery-form";
 import { DeliveryRowActions } from "./delivery-row-actions";
 import { ImportDeliveriesForm } from "./import-deliveries-form";
@@ -96,6 +96,25 @@ async function Deliveries({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="space-y-6">
+      <PageTipBanner
+        tipKey="espace_livraisons"
+        title="Comment gérer vos livraisons efficacement"
+        items={[
+          {
+            step: "01 · CRÉER",
+            label: "Ajoutez un colis manuellement ou importez tout votre fichier Excel/CSV d'un coup.",
+          },
+          {
+            step: "02 · AFFECTER",
+            label: "Choisissez le livreur sur la ligne du colis et imprimez le bordereau PDF avec QR.",
+          },
+          {
+            step: "03 · PREUVE",
+            label: "Dès que le client dicte son code à 4 chiffres au livreur, le statut passe à Livré.",
+          },
+        ]}
+      />
+
       {/* ── ACTIONS DE CRÉATION & IMPORT CSV ──────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3">
         <CreateDeliveryForm />

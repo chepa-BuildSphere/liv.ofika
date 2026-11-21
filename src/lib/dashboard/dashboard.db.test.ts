@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, pool } from "@/db";
-import { companies, deliveries, manualOverrides, securityAlerts, userRoles, users } from "@/db/schema";
+import { companies, securityAlerts, userRoles, users } from "@/db/schema";
 import { logEvent, verifyAuditChain, type Executor } from "@/lib/audit";
 import type { CompanyUserIdentity } from "@/lib/auth/company-user";
 import type { CourierIdentity } from "@/lib/auth/courier";
@@ -116,7 +116,7 @@ describe("Tableau de bord et notifications (Phase 8 — Tâches 8.1, 8.2, 8.3)",
       };
 
       // 1. Livraison créée non affectée (CREATED)
-      const dCreated = await createDelivery(tx, companyUserA, {
+      await createDelivery(tx, companyUserA, {
         reference: `CMD-CRE-${uid().slice(0, 6)}`,
         recipientName: "Awa",
         recipientPhone: "+2250700000001",

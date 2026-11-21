@@ -3,6 +3,7 @@
 import { db } from "@/db";
 import { env } from "@/env";
 import { completeFirstAccess, type FirstAccessResult } from "@/lib/couriers/first-access";
+import { emitDurationMs, emitMetric } from "@/lib/metrics";
 import { getRequestMeta } from "@/lib/request-meta";
 
 // Après une erreur, le téléphone et le code d'accès restent remplis (le livreur
@@ -18,23 +19,34 @@ const MESSAGES: Record<Exclude<FirstAccessResult, { ok: true }>["problem"], stri
 };
 
 export async function firstAccessAction(_prev: FirstAccessState, formData: FormData): Promise<FirstAccessState> {
+  const startedAt = performance.now();
   const phone = String(formData.get("phone") ?? "");
   const code = String(formData.get("code") ?? "");
-  const result = await completeFirstAccess(
-    db,
-    {
-      phone,
-      code,
-      pin: String(formData.get("pin") ?? ""),
-      pinConfirmation: String(formData.get("pinConfirmation") ?? ""),
-    },
-    env.encryptionKey,
-    await getRequestMeta(),
-  );
-  if (!result.ok) {
-    // Code invalide ou trop d'essais : on ne le réaffiche pas
-    const keepCode = result.problem !== "INVALID" && result.problem !== "LOCKED";
-    return { status: "error", message: MESSAGES[result.problem], phone, code: keepCode ? code : "" };
+  let outcome = "error";
+
+  try {
+    const result = await completeFirstAccess(
+      db,
+      {
+        phone,
+        code,
+        pin: String(formData.get("pin") ?? ""),
+        pinConfirmation: String(formData.get("pinConfirmation") ?? ""),
+      },
+      env.encryptionKey,
+      await getRequestMeta(),
+    );
+    if (!result.ok) {
+      outcome = result.problem.toLowerCase();
+      emitMetric("courier.first_access", 1, { outcome });
+      // Code invalide ou trop d'essais : on ne le réaffiche pas
+      const keepCode = result.problem !== "INVALID" && result.problem !== "LOCKED";
+      return { status: "error", message: MESSAGES[result.problem], phone, code: keepCode ? code : "" };
+    }
+    outcome = "success";
+    emitMetric("courier.first_access", 1, { outcome: "success" });
+    return { status: "done" };
+  } finally {
+    emitDurationMs("courier.first_access.duration_ms", startedAt, { outcome });
   }
-  return { status: "done" };
 }

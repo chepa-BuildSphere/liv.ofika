@@ -591,6 +591,7 @@ export async function dispatchWebhookDelivery(
           "X-Ofika-Delivery": row.delivery.id,
         },
         body: rawBody,
+        redirect: "error",
         signal: AbortSignal.timeout(10_000),
       });
       responseStatus = response.status;

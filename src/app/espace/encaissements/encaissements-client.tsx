@@ -149,7 +149,7 @@ export function EncaissementsClient({
           <div className="card w-full max-w-md space-y-4 p-6 shadow-xl">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <h3 className="font-bold text-base text-ink">
-                Remise d'espèces — {selectedCourier.courierName}
+                Remise d&apos;espèces — {selectedCourier.courierName}
               </h3>
               <button
                 type="button"
@@ -192,7 +192,7 @@ export function EncaissementsClient({
                   className="mt-1 w-full rounded border border-line bg-surface px-3 py-2 text-sm font-bold tabular-nums"
                 />
                 <p className="mt-1 text-[11px] text-ink-muted">
-                  Si le montant remis diffère, un écart d'encaissement sera consigné dans l'audit.
+                  Si le montant remis diffère, un écart d&apos;encaissement sera consigné dans l&apos;audit.
                 </p>
               </div>
 
@@ -228,9 +228,9 @@ export function EncaissementsClient({
 
       {/* Historique des remises */}
       <section className="card space-y-4 p-5">
-        <h2 className="text-lg font-bold text-ink">Historique des remises physiques d'espèces</h2>
+        <h2 className="text-lg font-bold text-ink">Historique des remises physiques d&apos;espèces</h2>
         {handovers.length === 0 ? (
-          <p className="py-4 text-xs text-ink-muted">Aucune remise d'espèces enregistrée pour le moment.</p>
+          <p className="py-4 text-xs text-ink-muted">Aucune remise d&apos;espèces enregistrée pour le moment.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">

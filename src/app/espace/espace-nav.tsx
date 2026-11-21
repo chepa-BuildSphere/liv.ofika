@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { useEspaceOnboarding } from "@/components/onboarding/espace-onboarding-provider";
 import {
   TrendingUpIcon,
   PackageIcon,
@@ -13,10 +14,12 @@ import {
   KeyIcon,
   PlusIcon,
   LogOutIcon,
-  BuildingOfficeIcon,
+  CompassIcon,
 } from "@/components/icons";
 
 interface EspaceNavProps {
+  companyId?: string;
+  userId?: string;
   companyName: string;
   userName: string;
   userRoles: string[];
@@ -50,6 +53,8 @@ const ROLE_DISPLAY: Record<string, { label: string; badgeClass: string }> = {
 };
 
 export function EspaceSidebarNav({
+  companyId,
+  userId,
   companyName,
   userName,
   userRoles,
@@ -60,6 +65,19 @@ export function EspaceSidebarNav({
 }: EspaceNavProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const onboarding = useEspaceOnboarding();
+
+  useEffect(() => {
+    if (!companyId || !userId) return;
+    window.dispatchEvent(
+      new CustomEvent("ofika:register-espace-onboarding", {
+        detail: {
+          scope: `espace_${companyId}_${userId}`,
+          permissions,
+        },
+      }),
+    );
+  }, [companyId, userId, permissions]);
   const billingLabel =
     typeof pricePerDelivery === "number"
       ? `Facturation (${pricePerDelivery.toLocaleString("fr-FR")} F)`
@@ -284,6 +302,20 @@ export function EspaceSidebarNav({
                 >
                   <span>Docs API</span>
                 </Link>
+
+                {onboarding && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onboarding.openTour();
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold text-[#C2410C] hover:bg-[#FFF7ED]"
+                  >
+                    <CompassIcon className="h-4 w-4" />
+                    <span>Visite guidée</span>
+                  </button>
+                )}
               </div>
             </div>
 
@@ -362,6 +394,7 @@ export function EspaceSidebarNav({
               {permissions.canDeliveries && (
                 <Link
                   href="/espace/livraisons"
+                  data-onboarding-target="nav-deliveries"
                   className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
                     isDeliveriesActive
                       ? "bg-[#111111] text-white shadow-xs"
@@ -379,6 +412,7 @@ export function EspaceSidebarNav({
               {permissions.canReturns && (
                 <Link
                   href="/espace/retours"
+                  data-onboarding-target="nav-returns"
                   className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
                     isReturnsActive
                       ? "bg-[#111111] text-white shadow-xs"
@@ -402,6 +436,7 @@ export function EspaceSidebarNav({
               {permissions.canCouriers && (
                 <Link
                   href="/espace/livreurs"
+                  data-onboarding-target="nav-couriers"
                   className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
                     isCouriersActive
                       ? "bg-[#111111] text-white shadow-xs"
@@ -492,6 +527,7 @@ export function EspaceSidebarNav({
 
               <Link
                 href="/espace/cles-api"
+                data-onboarding-target="nav-api"
                 className={`flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
                   isApiActive
                     ? "bg-[#111111] text-white shadow-xs"
@@ -533,7 +569,7 @@ export function EspaceSidebarNav({
 
           {/* Raccourci action rapide */}
           {permissions.canDeliveries && (
-            <div className="rounded-xl border border-[#EAEAEA] bg-[#FBFBFA] p-3 space-y-2">
+            <div data-onboarding-target="quick-create-delivery" className="rounded-xl border border-[#EAEAEA] bg-[#FBFBFA] p-3 space-y-2">
               <p className="text-[11px] font-bold text-[#111111]">Nouvelle Expédition</p>
               <p className="text-[10px] text-[#787774] leading-relaxed">
                 Créez une course ou importez un fichier Excel pour vos tournées.
@@ -545,6 +581,28 @@ export function EspaceSidebarNav({
                 <PlusIcon className="h-3.5 w-3.5" />
                 <span>Créer une livraison</span>
               </Link>
+            </div>
+          )}
+
+          {/* Boutons Guide & Visite guidée */}
+          {onboarding && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={onboarding.openTour}
+                className="inline-flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#EAEAEA] bg-white px-2.5 text-[11px] font-semibold text-[#111111] transition-colors hover:border-[#111111]"
+              >
+                <CompassIcon className="h-3.5 w-3.5 text-[#C2410C]" />
+                <span>Visite guidée</span>
+              </button>
+              <button
+                type="button"
+                onClick={onboarding.reopenChecklist}
+                title="Réafficher le guide de démarrage"
+                className="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg border border-[#EAEAEA] bg-white px-2.5 text-[11px] font-medium text-[#52525B] transition-colors hover:border-[#111111] hover:text-[#111111]"
+              >
+                Guide
+              </button>
             </div>
           )}
         </div>

@@ -22,6 +22,7 @@ const idle: MemberActionState = { status: "idle" };
 
 export function MemberRow({ m }: { m: MemberView }) {
   const [editing, setEditing] = useState(false);
+  const [confirmingDeactivate, setConfirmingDeactivate] = useState(false);
   // L'éditeur se ferme quand l'enregistrement réussit, et peut être rouvert ensuite
   const [rolesState, rolesAction, rolesPending] = useActionState(async (prev: MemberActionState, fd: FormData) => {
     const result = await updateRolesAction(prev, fd);
@@ -73,18 +74,45 @@ export function MemberRow({ m }: { m: MemberView }) {
             </form>
           )}
           {!m.isSelf && (
-            <form
-              action={activeAction}
-              onSubmit={(e) => {
-                if (m.isActive && !confirm(`Désactiver ${m.name} ? Ses sessions seront coupées immédiatement.`)) e.preventDefault();
-              }}
-            >
-              <input type="hidden" name="userId" value={m.id} />
-              <input type="hidden" name="active" value={m.isActive ? "false" : "true"} />
-              <button type="submit" disabled={activePending} className="btn-secondary">
-                {m.isActive ? "Désactiver" : "Réactiver"}
+            m.isActive && !confirmingDeactivate ? (
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setConfirmingDeactivate(true)}
+              >
+                Désactiver
               </button>
-            </form>
+            ) : (
+              <form
+                action={activeAction}
+                onSubmit={() => setConfirmingDeactivate(false)}
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                <input type="hidden" name="userId" value={m.id} />
+                <input type="hidden" name="active" value={m.isActive ? "false" : "true"} />
+                <button
+                  type="submit"
+                  disabled={activePending}
+                  className={
+                    m.isActive
+                      ? "inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-danger bg-danger px-3 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-60"
+                      : "btn-secondary"
+                  }
+                >
+                  {m.isActive ? (activePending ? "Désactivation…" : "Confirmer la désactivation") : "Réactiver"}
+                </button>
+                {m.isActive && (
+                  <button
+                    type="button"
+                    disabled={activePending}
+                    onClick={() => setConfirmingDeactivate(false)}
+                    className="btn-secondary"
+                  >
+                    Annuler
+                  </button>
+                )}
+              </form>
+            )
           )}
         </div>
       </div>

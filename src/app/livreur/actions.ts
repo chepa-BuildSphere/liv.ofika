@@ -16,6 +16,7 @@ import {
   type AfterFailureChoice,
 } from "@/lib/deliveries/deliveries";
 import { addDeliveryComment, verifyReverseQrHandover } from "@/lib/mvp1";
+import { emitDurationMs, emitMetric } from "@/lib/metrics";
 import { getRequestMeta } from "@/lib/request-meta";
 
 export type ConfirmPickupState =
@@ -35,6 +36,7 @@ export async function confirmPickupAction(
 
   try {
     const res = await confirmCourierPickup(db, courier, ids, await getRequestMeta());
+    emitMetric("courier.pickup", res.pickedUpCount, { outcome: "success" });
     refresh();
     return {
       status: "done",
@@ -46,6 +48,7 @@ export async function confirmPickupAction(
     };
   } catch (e) {
     if (e instanceof DeliveryError) {
+      emitMetric("courier.pickup", 1, { outcome: "error" });
       return { status: "error", message: e.message };
     }
     throw e;
@@ -75,6 +78,10 @@ export async function declareArrivedAction(
       { lat, lng, accuracy },
       await getRequestMeta(),
     );
+    emitMetric("delivery.arrived", 1, {
+      outcome: "success",
+      gps: res.gpsMissing ? "missing" : "present",
+    });
     refresh();
     return {
       status: "done",
@@ -86,6 +93,7 @@ export async function declareArrivedAction(
     };
   } catch (e) {
     if (e instanceof DeliveryError) {
+      emitMetric("delivery.arrived", 1, { outcome: "error", gps: "missing" });
       return { status: "error", message: e.message };
     }
     throw e;
@@ -117,6 +125,7 @@ export async function generateQrAction(
       appUrl: env.appUrl,
       ...(await getRequestMeta()),
     });
+    emitMetric("delivery.qr_issued", 1, { outcome: "success" });
     return {
       status: "ready",
       deliveryId,
@@ -128,6 +137,7 @@ export async function generateQrAction(
     };
   } catch (e) {
     if (e instanceof DeliveryError) {
+      emitMetric("delivery.qr_issued", 1, { outcome: "error" });
       return { status: "error", deliveryId, message: e.message };
     }
     throw e;
@@ -167,6 +177,9 @@ export async function verifyHandoverCodeAction(
     ? String(formData.get("paymentReference"))
     : null;
 
+  const startedAt = performance.now();
+  let outcome: "success" | "rejected" | "error" = "error";
+
   try {
     const meta = await getRequestMeta();
     const res = await verifyDeliveryHandoverCode(
@@ -189,6 +202,8 @@ export async function verifyHandoverCodeAction(
     );
 
     if (!res.ok) {
+      outcome = "rejected";
+      emitMetric("delivery.handover", 1, { method: "code_4", outcome });
       return {
         status: "error",
         deliveryId,
@@ -197,6 +212,8 @@ export async function verifyHandoverCodeAction(
       };
     }
 
+    outcome = "success";
+    emitMetric("delivery.handover", 1, { method: "code_4", outcome });
     refresh();
     return {
       status: "delivered",
@@ -206,9 +223,12 @@ export async function verifyHandoverCodeAction(
     };
   } catch (e) {
     if (e instanceof DeliveryError) {
+      emitMetric("delivery.handover", 1, { method: "code_4", outcome: "error" });
       return { status: "error", deliveryId, message: e.message };
     }
     throw e;
+  } finally {
+    emitDurationMs("delivery.handover.duration_ms", startedAt, { method: "code_4", outcome });
   }
 }
 
@@ -234,6 +254,9 @@ export async function verifyReverseQrAction(
   const lng = formData.get("lng")?.toString() ?? null;
   const accuracy = formData.get("accuracy")?.toString() ?? null;
 
+  const startedAt = performance.now();
+  let outcome: "success" | "error" = "error";
+
   try {
     const meta = await getRequestMeta();
     await verifyReverseQrHandover(db, courier, {
@@ -249,6 +272,8 @@ export async function verifyReverseQrAction(
       paymentMethod,
       paymentReference,
     });
+    outcome = "success";
+    emitMetric("delivery.handover", 1, { method: "reverse_qr", outcome });
     refresh();
     return {
       status: "delivered",
@@ -258,9 +283,12 @@ export async function verifyReverseQrAction(
     };
   } catch (e) {
     if (e instanceof DeliveryError) {
+      emitMetric("delivery.handover", 1, { method: "reverse_qr", outcome: "error" });
       return { status: "error", deliveryId, message: e.message };
     }
     throw e;
+  } finally {
+    emitDurationMs("delivery.handover.duration_ms", startedAt, { method: "reverse_qr", outcome });
   }
 }
 
@@ -314,6 +342,14 @@ export async function declareFailureAction(
       { ip: meta.ip, userAgent: meta.userAgent },
     );
     refresh();
+    emitMetric("delivery.failure", 1, {
+      outcome:
+        res.delivery.status === "PICKED_UP"
+          ? "retry"
+          : res.delivery.status === "RETURNING"
+            ? "returning"
+            : "recorded",
+    });
     const nextMsg =
       res.delivery.status === "PICKED_UP"
         ? "Échec enregistré — nouvelle tentative démarrée."
@@ -323,6 +359,7 @@ export async function declareFailureAction(
     return { status: "done", deliveryId, message: nextMsg };
   } catch (e) {
     if (e instanceof DeliveryError) {
+      emitMetric("delivery.failure", 1, { outcome: "error" });
       return { status: "error", deliveryId, message: e.message };
     }
     throw e;

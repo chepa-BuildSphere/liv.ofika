@@ -69,7 +69,7 @@ describe("cloisonnement par entreprise (base réelle)", () => {
     await inRolledBackTx(async (tx) => {
       const pa = await createPlatformAdmin(tx, { email: `pa.${uid()}@ofika.test`, name: "PA", password: "mot-de-passe-plateforme" });
       const A = await fullCompany(tx, pa.id, "Alpha");
-      const B = await fullCompany(tx, pa.id, "Beta");
+      await fullCompany(tx, pa.id, "Beta");
       const scopeA = tenantScope(tx, A.companyId);
 
       for (const [name, table] of Object.entries(TENANT_TABLES)) {

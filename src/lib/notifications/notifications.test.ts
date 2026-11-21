@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRecentNotifications, type InAppNotification } from "./notifications";
+import { type InAppNotification } from "./notifications";
 
 describe("Notifications dans l'interface (tâche 8.3)", () => {
   it("définit les sévérités et types de notifications attendus", () => {

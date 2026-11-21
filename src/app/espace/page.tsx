@@ -4,16 +4,14 @@ import { Suspense } from "react";
 import { can, userActor } from "@/lib/auth/permissions";
 import { requireUser } from "@/lib/auth/user-session";
 import { getCompanyDashboard } from "@/lib/dashboard/dashboard";
+import { getCompanyOnboardingProgress } from "@/lib/onboarding/company-onboarding";
+import { EspaceOnboardingCard } from "@/components/onboarding/espace-onboarding-card";
 import {
-  PackageIcon,
   TruckIcon,
   AlertTriangleIcon,
   CheckCircleIcon,
   TrendingUpIcon,
   PlusIcon,
-  ReceiptIcon,
-  UsersIcon,
-  KeyIcon,
 } from "@/components/icons";
 import { ROLE_LABEL } from "./equipe/roles";
 import { SecurityAlertCard } from "./security-alert-card";
@@ -60,21 +58,22 @@ async function DashboardContent({ searchParams }: PageProps) {
     courierId: null,
   }).allowed;
   const canCouriers = can(actor, "couriers.manage", company).allowed;
-  const canTeam = can(actor, "company.manageUsers", company).allowed;
-  const canBilling = can(actor, "billing.viewStatements", company).allowed;
 
   const includeTest = resolvedParams.test === "1";
-  const dashboard = await getCompanyDashboard(actor, user.companyId, {
-    date: resolvedParams.date,
-    includeTest,
-  });
+  const [dashboard, onboardingProgress] = await Promise.all([
+    getCompanyDashboard(actor, user.companyId, {
+      date: resolvedParams.date,
+      includeTest,
+    }),
+    getCompanyOnboardingProgress(actor, user.companyId),
+  ]);
 
   const { metrics, unreceivedReturns, courierSummaries, forcedDeliveries, securityAlerts } = dashboard;
 
   return (
     <div className="space-y-8">
       {/* ── EN-TÊTE DU DASHBOARD MARCHAND ─────────────────────────────── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#EAEAEA] pb-6">
+      <div data-onboarding-target="espace-header" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#EAEAEA] pb-6">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-block h-2 w-2 rounded-full bg-[#15803D]" />
@@ -153,8 +152,11 @@ async function DashboardContent({ searchParams }: PageProps) {
         </div>
       )}
 
+      {/* ── ONBOARDING ENTREPRISE (CHECKLIST & VISITE GUIDÉE) ──────────── */}
+      <EspaceOnboardingCard progress={onboardingProgress} />
+
       {/* ── 4 KPI CARDS PRO & PREMIUM ───────────────────────────────────── */}
-      <section aria-label="Indicateurs clés" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section data-onboarding-target="espace-kpis" aria-label="Indicateurs clés" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1 : Livrées */}
         <div className="rounded-xl border border-[#EAEAEA] bg-white p-5 shadow-xs transition-shadow hover:shadow-sm">
           <div className="flex items-center justify-between text-[#787774]">

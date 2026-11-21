@@ -14,6 +14,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
 } from "@/components/icons";
+import { PageTipBanner } from "@/components/onboarding/page-tip-banner";
 import { AddCourierForm } from "./add-courier-form";
 import { DetachCourierButton } from "./detach-courier-button";
 import { IssueCodeButton } from "./issue-code-button";
@@ -87,6 +88,25 @@ async function Couriers() {
 
   return (
     <div className="space-y-8">
+      <PageTipBanner
+        tipKey="espace_livreurs"
+        title="Comment équiper vos livreurs en 2 minutes"
+        items={[
+          {
+            step: "01 · RATTACHER",
+            label: "Saisissez le nom et le numéro du livreur. S'il utilise déjà Ofika ailleurs, il est rattaché sans doublon.",
+          },
+          {
+            step: "02 · CODE D'ACCÈS",
+            label: "Générez un code temporaire à 6 chiffres et partagez-le sur WhatsApp avec le lien /courier/first-access.",
+          },
+          {
+            step: "03 · CODE PIN",
+            label: "Le livreur choisit son propre code PIN secret dans Google Chrome sans rien installer.",
+          },
+        ]}
+      />
+
       {/* Formulaire d'ajout rapide de coursier */}
       <div className="rounded-xl border border-[#EAEAEA] bg-white p-6 shadow-xs">
         <AddCourierForm appUrl={env.appUrl} />

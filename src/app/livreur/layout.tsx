@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Wordmark } from "@/components/wordmark";
 import { PwaStatus } from "./pwa-status";
 
 export const viewport: Viewport = {
@@ -22,22 +21,33 @@ export const metadata: Metadata = {
 
 export default function CourierLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col bg-[#FBFBFA] text-[#111111]">
-      {/* Header compact et fixe en haut pour la PWA */}
-      <header className="sticky top-0 z-30 border-b border-[#EAEAEA] bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2">
-          <Link href="/courier" className="flex items-center gap-2 transition-opacity hover:opacity-85">
-            <Wordmark className="text-sm sm:text-base" />
-            <span className="rounded-md border border-[#EAEAEA] bg-[#F7F6F3] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-              Livreur
-            </span>
+    <div className="relative flex min-h-[100svh] flex-1 flex-col bg-[#eef0f3] text-[#0a0a0a]">
+      {/* Barre supérieure compacte et tactile pour mobile et desktop */}
+      <header className="sticky top-0 z-30 bg-[#eef0f3] p-2">
+        <div className="mx-auto flex max-w-5xl items-stretch gap-2">
+          <Link
+            href="/"
+            className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] bg-[#0a0a0a] px-3.5 text-base font-semibold tracking-tight text-white transition-opacity duration-150 hover:opacity-90 sm:h-12 sm:px-4 sm:text-lg"
+          >
+            Ofika <span className="ml-1.5 text-[#ea580c]">Delivery</span>
           </Link>
-          <PwaStatus />
+
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[8px] bg-[#e2e5ea] px-3.5 sm:px-5">
+            <Link
+              href="/courier"
+              className="hidden whitespace-nowrap text-sm font-medium text-[#0a0a0a] transition-opacity duration-150 hover:opacity-70 sm:inline"
+            >
+              Portail livreur
+            </Link>
+            <div data-onboarding-target="courier-pwa-status" className="ml-auto">
+              <PwaStatus />
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Conteneur principal fluide et ergonomique au pouce */}
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
+      {/* Conteneur principal fluide */}
+      <main className="mx-auto w-full max-w-5xl flex-1 px-2 pb-10 pt-1 sm:px-4 sm:pt-2">
         {children}
       </main>
     </div>

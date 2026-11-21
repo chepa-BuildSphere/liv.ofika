@@ -9,7 +9,6 @@ import {
   deliveryAttempts,
   manualOverrides,
   qrTokens,
-  returnReceptions,
   securityAlerts,
   userRoles,
   users,

@@ -6,7 +6,7 @@ import {
   type JsonRpcRequest,
   type JsonRpcResponse,
 } from "./types";
-import { OFIKA_MCP_TOOLS, executeMcpTool } from "./tools";
+import { OFIKA_MCP_TOOLS, executeMcpTool, type McpToolExecutionContext } from "./tools";
 import { OFIKA_MCP_RESOURCES, readMcpResource } from "./resources";
 import { OFIKA_MCP_PROMPTS, getMcpPromptMessages } from "./prompts";
 
@@ -16,6 +16,7 @@ import { OFIKA_MCP_PROMPTS, getMcpPromptMessages } from "./prompts";
  */
 export async function dispatchMcpRequest(
   request: JsonRpcRequest,
+  context?: McpToolExecutionContext,
 ): Promise<JsonRpcResponse | null> {
   const { id = null, method, params = {} } = request;
 
@@ -82,7 +83,7 @@ export async function dispatchMcpRequest(
           };
         }
 
-        const callResult = await executeMcpTool(toolName, args);
+        const callResult = await executeMcpTool(toolName, args, context);
         return {
           jsonrpc: "2.0",
           id,

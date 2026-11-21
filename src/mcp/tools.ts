@@ -223,15 +223,25 @@ export const OFIKA_MCP_TOOLS: McpToolDefinition[] = [
   },
 ];
 
-async function resolveApiKey(providedKey?: unknown) {
-  const token =
-    (typeof providedKey === "string" && providedKey.trim().length > 0
-      ? providedKey.trim()
-      : process.env.OFIKA_API_KEY) ?? "";
+export type McpToolExecutionContext = {
+  apiKeyToken?: string | null;
+  /** En HTTP multi-tenant, ne jamais retomber sur process.env.OFIKA_API_KEY. */
+  disableEnvFallback?: boolean;
+};
+
+async function resolveApiKey(providedKey?: unknown, context?: McpToolExecutionContext) {
+  const fromArg =
+    typeof providedKey === "string" && providedKey.trim().length > 0 ? providedKey.trim() : null;
+  const fromCtx =
+    typeof context?.apiKeyToken === "string" && context.apiKeyToken.trim().length > 0
+      ? context.apiKeyToken.trim()
+      : null;
+  const fromEnv = !context?.disableEnvFallback ? process.env.OFIKA_API_KEY : undefined;
+  const token = fromArg ?? fromCtx ?? fromEnv ?? "";
 
   if (!token) {
     throw new Error(
-      "Cle API manquante. Veuillez fournir l'argument 'api_key' ou configurer la variable d'environnement OFIKA_API_KEY.",
+      "Cle API manquante. Veuillez fournir l'en-tete Authorization: Bearer <cle> ou l'argument 'api_key'.",
     );
   }
 
@@ -245,6 +255,7 @@ async function resolveApiKey(providedKey?: unknown) {
 export async function executeMcpTool(
   toolName: string,
   args: Record<string, unknown> = {},
+  context?: McpToolExecutionContext,
 ): Promise<McpToolCallResult> {
   try {
     switch (toolName) {
@@ -278,7 +289,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_create_delivery": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const idempotencyKey =
           typeof args.idempotency_key === "string" ? args.idempotency_key : undefined;
 
@@ -311,7 +322,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_get_delivery": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const deliveryId = String(args.delivery_id || "").trim();
         if (!deliveryId) {
           return { isError: true, content: [{ type: "text", text: "Parametre 'delivery_id' requis." }] };
@@ -325,12 +336,12 @@ export async function executeMcpTool(
       }
 
       case "ofika_list_deliveries": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const status = typeof args.status === "string" ? args.status : undefined;
         const limit = typeof args.limit === "number" ? Math.max(1, args.limit) : 20;
 
         const res = await handleV1ListDeliveries(db, apiKey, {
-          status: status as any,
+          status,
         });
 
         if (res.status < 400 && Array.isArray(res.body.data)) {
@@ -344,7 +355,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_assign_courier": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const deliveryId = String(args.delivery_id || "").trim();
         const courierId = String(args.courier_id || "").trim();
 
@@ -370,7 +381,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_cancel_delivery": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const deliveryId = String(args.delivery_id || "").trim();
         const reason = String(args.reason || "").trim();
 
@@ -396,7 +407,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_list_couriers": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const res = await handleV1ListCouriers(db, apiKey);
         return {
           isError: res.status >= 400,
@@ -405,7 +416,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_simulate_delivery_step": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const deliveryId = String(args.delivery_id || "").trim();
         const targetStatus = String(args.target_status || "").trim();
 
@@ -431,7 +442,7 @@ export async function executeMcpTool(
       }
 
       case "ofika_get_audit_trail": {
-        const apiKey = await resolveApiKey(args.api_key);
+        const apiKey = await resolveApiKey(args.api_key, context);
         const deliveryId = String(args.delivery_id || "").trim();
         if (!deliveryId) {
           return { isError: true, content: [{ type: "text", text: "Parametre 'delivery_id' requis." }] };

@@ -3,15 +3,10 @@ import { Suspense } from "react";
 import { db } from "@/db";
 import { requireCourier } from "@/lib/auth/courier-session";
 import { listCourierDeliveries } from "@/lib/deliveries/deliveries";
-import {
-  PackageIcon,
-  CheckCircleIcon,
-  TruckIcon,
-  BanknotesIcon,
-  LogOutIcon,
-} from "@/components/icons";
+import { LogOutIcon } from "@/components/icons";
 import { courierLogoutAction } from "./connexion/actions";
 import { CourierDeliveriesClient } from "./courier-deliveries-client";
+import { CourierOnboarding } from "@/components/onboarding/courier-onboarding";
 
 export const metadata: Metadata = {
   title: "Ma Tournée — Espace Livreur Ofika Delivery",
@@ -104,7 +99,7 @@ async function CourierHome() {
         </div>
 
         {/* ── 4 KPI CARDS MOBILE RAPIDES DU LIVREUR ──────────────────────── */}
-        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-[#EAEAEA]">
+        <div data-onboarding-target="courier-kpis" className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-[#EAEAEA]">
           {/* Total tournée */}
           <div className="rounded-xl border border-[#EAEAEA] bg-[#FBFBFA] p-3 text-center">
             <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#787774]">
@@ -147,29 +142,34 @@ async function CourierHome() {
         </div>
       </div>
 
+      {/* ── GUIDE D'ONBOARDING LIVREUR TERRAIN ───────────────────────── */}
+      <CourierOnboarding courierId={courier.id} />
+
       {/* ── CLIENT INTERACTIF DES COURSES DE LA TOURNÉE ────────────────── */}
-      <CourierDeliveriesClient
-        companies={courier.companies}
-        deliveries={deliveries.map((d) => ({
-          id: d.id,
-          companyId: d.companyId,
-          reference: d.reference,
-          recipientName: d.recipientName,
-          recipientPhone: d.recipientPhone,
-          address: d.address,
-          district: d.district,
-          packageDescription: d.packageDescription,
-          amountToCollect: d.amountToCollect,
-          amountCollected: d.amountCollected,
-          paymentMethod: d.paymentMethod,
-          proofMode: d.proofMode,
-          comment: d.comment,
-          status: d.status,
-          proofMethod: d.proofMethod,
-          currentAttempt: d.currentAttempt,
-          pickedUpAt: d.pickedUpAt,
-        }))}
-      />
+      <div data-onboarding-target="courier-deliveries-area">
+        <CourierDeliveriesClient
+          companies={courier.companies}
+          deliveries={deliveries.map((d) => ({
+            id: d.id,
+            companyId: d.companyId,
+            reference: d.reference,
+            recipientName: d.recipientName,
+            recipientPhone: d.recipientPhone,
+            address: d.address,
+            district: d.district,
+            packageDescription: d.packageDescription,
+            amountToCollect: d.amountToCollect,
+            amountCollected: d.amountCollected,
+            paymentMethod: d.paymentMethod,
+            proofMode: d.proofMode,
+            comment: d.comment,
+            status: d.status,
+            proofMethod: d.proofMethod,
+            currentAttempt: d.currentAttempt,
+            pickedUpAt: d.pickedUpAt,
+          }))}
+        />
+      </div>
     </div>
   );
 }

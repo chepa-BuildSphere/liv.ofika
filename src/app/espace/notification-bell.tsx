@@ -5,15 +5,22 @@ import Link from "next/link";
 import type { InAppNotification } from "@/lib/notifications/notifications";
 
 export function NotificationBell({ initialNotifications }: { initialNotifications: InAppNotification[] }) {
-  const [notifications, setNotifications] = useState<InAppNotification[]>(initialNotifications);
+  const notifications = initialNotifications;
   const [isOpen, setIsOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [markedRead, setMarkedRead] = useState(false);
+  const [nowMs, setNowMs] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const unreadCount = markedRead ? 0 : notifications.length;
+
   useEffect(() => {
-    // Calculer le nombre de notifications récentes (ex. des dernières 24h) non encore vues
-    setUnreadCount(notifications.length);
-  }, [notifications]);
+    const raf = window.requestAnimationFrame(() => setNowMs(Date.now()));
+    const interval = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearInterval(interval);
+    };
+  }, []);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -26,12 +33,15 @@ export function NotificationBell({ initialNotifications }: { initialNotification
   }, []);
 
   function handleMarkAllRead() {
-    setUnreadCount(0);
+    setMarkedRead(true);
   }
 
   function formatTime(date: Date | string) {
     const d = new Date(date);
-    const diffMin = Math.round((Date.now() - d.getTime()) / (1000 * 60));
+    if (nowMs === null) {
+      return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    }
+    const diffMin = Math.round((nowMs - d.getTime()) / (1000 * 60));
     if (diffMin < 1) return "À l'instant";
     if (diffMin < 60) return `Il y a ${diffMin} min`;
     const diffHours = Math.floor(diffMin / 60);

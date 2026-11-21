@@ -40,7 +40,9 @@ function ReturnConfirmForm({
   item: ReturningDeliveryItem;
   defaultOpen: boolean;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null);
+  const open = manualOpen ?? defaultOpen;
+  const setOpen = (next: boolean) => setManualOpen(next);
   const [condition, setCondition] = useState<ReturnCondition>("GOOD");
   const [comment, setComment] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
@@ -49,10 +51,6 @@ function ReturnConfirmForm({
     receiveReturnAction,
     { status: "idle" },
   );
-
-  useEffect(() => {
-    if (defaultOpen) setOpen(true);
-  }, [defaultOpen]);
 
   if (!item.canReceive) {
     return (

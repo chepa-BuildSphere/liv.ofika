@@ -14,9 +14,6 @@ import {
 import {
   ReceiptIcon,
   ChevronRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  BanknotesIcon,
 } from "@/components/icons";
 
 export const metadata: Metadata = { title: "Facturation & Relevés — Ofika Delivery" };

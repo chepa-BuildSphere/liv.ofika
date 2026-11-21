@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { collectBrowserDeviceSignals } from "@/lib/device-signals-client";
 import { courierLoginAction, type CourierLoginState } from "./actions";
-import { PhoneIcon, LockIcon, EyeIcon, EyeOffIcon, SpinnerIcon, AlertTriangleIcon } from "@/components/icons";
+import { PhoneIcon, EyeIcon, EyeOffIcon, SpinnerIcon, AlertTriangleIcon } from "@/components/icons";
 
 export function CourierLoginForm() {
   const [state, action, pending] = useActionState<CourierLoginState, FormData>(courierLoginAction, {});
@@ -13,7 +13,8 @@ export function CourierLoginForm() {
   const pinInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setDeviceSignals(collectBrowserDeviceSignals());
+    const raf = window.requestAnimationFrame(() => setDeviceSignals(collectBrowserDeviceSignals()));
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
   function handlePinChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -22,16 +23,16 @@ export function CourierLoginForm() {
   }
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="space-y-5 sm:space-y-6">
       <input type="hidden" name="deviceSignals" value={deviceSignals} />
 
       {/* Numéro de téléphone */}
       <div>
-        <label htmlFor="courier-phone" className="block text-xs font-semibold uppercase tracking-wider text-[#787774]">
+        <label htmlFor="courier-phone" className="block text-sm font-semibold text-[#0a0a0a]">
           Numéro de téléphone
         </label>
-        <div className="relative mt-1.5">
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#787774]">
+        <div className="relative mt-2">
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#52525b]">
             <PhoneIcon className="h-4 w-4" />
           </div>
           <input
@@ -43,40 +44,40 @@ export function CourierLoginForm() {
             required
             defaultValue={state.phone}
             placeholder="07 00 00 00 00"
-            className="h-12 w-full rounded-[10px] border border-[#EAEAEA] bg-white pl-10 pr-4 text-base font-medium text-[#111111] placeholder:text-[#A1A1AA] transition-colors focus:border-[#C2410C] focus:outline-none focus:ring-2 focus:ring-[#C2410C]/20"
+            className="h-12 w-full rounded-[6px] border border-[#d4d8df] bg-[#eef0f3] pl-10 pr-4 text-base font-medium tabular-nums text-[#0a0a0a] placeholder:text-[#71717a] transition-[background-color,border-color] duration-150 focus:border-[#c2410c] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20"
           />
         </div>
-        <p className="mt-1 text-[11px] text-[#787774]">Format 10 chiffres (ex: 07 07 07 07 07)</p>
+        <p className="mt-1.5 hidden text-sm text-[#52525b] sm:block">
+          Format 10 chiffres (exemple : 07 07 07 07 07)
+        </p>
       </div>
 
       {/* Code PIN 6 chiffres */}
       <div>
-        <div className="flex items-center justify-between">
-          <label htmlFor="courier-pin" className="block text-xs font-semibold uppercase tracking-wider text-[#787774]">
-            Code PIN secret (6 chiffres)
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="courier-pin" className="block text-sm font-semibold text-[#0a0a0a]">
+            Code PIN<span className="hidden sm:inline"> secret (6 chiffres)</span>
           </label>
           <button
             type="button"
             onClick={() => setShowPin((v) => !v)}
-            className="flex items-center gap-1 text-[11px] font-medium text-[#787774] hover:text-[#111111]"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-[#52525b] transition-colors duration-150 hover:text-[#0a0a0a]"
           >
             {showPin ? (
               <>
-                <EyeOffIcon className="h-3.5 w-3.5" />
+                <EyeOffIcon className="h-4 w-4" />
                 <span>Masquer</span>
               </>
             ) : (
               <>
-                <EyeIcon className="h-3.5 w-3.5" />
+                <EyeIcon className="h-4 w-4" />
                 <span>Afficher</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Input réel avec grille visuelle au clic */}
-        <div className="relative mt-2" onClick={() => pinInputRef.current?.focus()}>
-          {/* Grille tactile de 6 boîtes */}
+        <div className="relative mt-2.5" onClick={() => pinInputRef.current?.focus()}>
           <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
             {[0, 1, 2, 3, 4, 5].map((idx) => {
               const char = pinValue[idx];
@@ -86,12 +87,12 @@ export function CourierLoginForm() {
               return (
                 <div
                   key={idx}
-                  className={`flex h-13 sm:h-14 items-center justify-center rounded-[8px] border text-xl font-mono font-semibold transition-all ${
+                  className={`flex h-14 items-center justify-center rounded-[6px] text-xl font-semibold tabular-nums transition-[background-color,border-color,color] duration-150 ${
                     isCurrent
-                      ? "border-[#C2410C] bg-[#FFF7ED] ring-2 ring-[#C2410C]/20 text-[#C2410C]"
+                      ? "border-2 border-[#c2410c] bg-[#fff7ed] text-[#c2410c]"
                       : isFilled
-                        ? "border-[#111111] bg-white text-[#111111]"
-                        : "border-[#EAEAEA] bg-[#FAFAFA] text-[#A1A1AA]"
+                        ? "border-2 border-[#0a0a0a] bg-white text-[#0a0a0a]"
+                        : "border border-[#d4d8df] bg-[#eef0f3] text-[#71717a]"
                   }`}
                 >
                   {isFilled ? (showPin ? char : "•") : ""}
@@ -100,7 +101,6 @@ export function CourierLoginForm() {
             })}
           </div>
 
-          {/* Input invisible pour l'accessibilité et la saisie clavier natif */}
           <input
             ref={pinInputRef}
             id="courier-pin"
@@ -113,15 +113,18 @@ export function CourierLoginForm() {
             required
             value={pinValue}
             onChange={handlePinChange}
-            className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             aria-label="Code PIN secret à 6 chiffres"
           />
         </div>
       </div>
 
       {state.error && (
-        <div role="alert" className="flex items-start gap-2.5 rounded-[10px] border border-[#DC2626]/20 bg-[#FEF2F2] p-3 text-xs text-[#DC2626]">
-          <AlertTriangleIcon className="h-4 w-4 shrink-0 text-[#DC2626]" />
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[6px] bg-[#fef2f2] p-3.5 text-sm text-[#b91c1c]"
+        >
+          <AlertTriangleIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#b91c1c]" />
           <span className="font-medium leading-relaxed">{state.error}</span>
         </div>
       )}
@@ -129,7 +132,7 @@ export function CourierLoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#C2410C] text-base font-medium text-white shadow-sm transition-all duration-150 hover:bg-[#9A3412] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-[#c2410c] text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#9a3412] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? (
           <>

@@ -83,7 +83,6 @@ import {
   type AfterFailureChoice,
   type DeliveryStatus,
   type FailureReason,
-  type ProofMethod,
   type ReturnCondition,
 } from "./transitions";
 

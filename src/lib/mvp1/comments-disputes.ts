@@ -1,7 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { deliveryComments, deliveries, disputes, users } from "@/db/schema";
 import { logEvent, type Executor } from "@/lib/audit";
-import { assertCan, can, type Actor } from "@/lib/auth/permissions";
+import { assertCan, type Actor } from "@/lib/auth/permissions";
 import { DeliveryError, UUID_RE } from "@/lib/deliveries/errors";
 import { tenantScope } from "@/lib/tenant/scope";
 

@@ -5,13 +5,15 @@ for (const f of [".env.local", ".env"]) if (existsSync(f)) process.loadEnvFile(f
 async function main() {
   const { db, pool } = await import("../src/db");
   const { users, companies, userRoles } = await import("../src/db/schema");
-  const { eq, inArray } = await import("drizzle-orm");
-  const { hashSecret, verifySecret } = await import("../src/lib/security");
+  const { eq } = await import("drizzle-orm");
+  const { hashSecret } = await import("../src/lib/security");
   const { loginCompanyUser } = await import("../src/lib/auth/company-user");
 
   console.log("=== DIAGNOSTIC DES COMPTES B2B ===");
-  const testEmails = ["awa.e2e@ofika.test", "kofi.e2e@ofika.test"];
-  const fixedPassword = "Ofika-Test-2026!";
+  const fixedPassword = process.env.TEST_USER_PASSWORD;
+  if (!fixedPassword) {
+    throw new Error("Variable d'environnement TEST_USER_PASSWORD requise pour ce script.");
+  }
 
   // 1. Chercher ou créer une entreprise active de test
   let [testCompany] = await db
