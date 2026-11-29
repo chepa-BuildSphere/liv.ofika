@@ -79,7 +79,7 @@ export function buildCompanyOnboardingProgress(params: {
         description:
           "Enregistrez un livreur (salarié ou indépendant) et remettez-lui son code temporaire à 6 chiffres.",
         completed: stats.couriersCount > 0,
-        href: "/espace/livreurs",
+        href: "/dashboard/couriers",
         ctaLabel: stats.couriersCount > 0 ? "Voir la flotte" : "Ajouter un livreur",
       });
     }
@@ -91,7 +91,7 @@ export function buildCompanyOnboardingProgress(params: {
         description:
           "Enregistrez un colis manuellement, importez un CSV ou créez une course test via l'API.",
         completed: stats.deliveriesCount > 0,
-        href: "/espace/livraisons",
+        href: "/dashboard/deliveries",
         ctaLabel: stats.deliveriesCount > 0 ? "Voir les livraisons" : "Créer une livraison",
       });
 
@@ -101,7 +101,7 @@ export function buildCompanyOnboardingProgress(params: {
         description:
           "Complétez une livraison par QR code + code à 4 chiffres (ou simulez via votre clé ofk_test_).",
         completed: stats.deliveredCount > 0,
-        href: "/espace/livraisons",
+        href: "/dashboard/deliveries",
         ctaLabel: stats.deliveredCount > 0 ? "Consulter les preuves" : "Suivre mes colis",
       });
     }
@@ -118,7 +118,7 @@ export function buildCompanyOnboardingProgress(params: {
               ? "Optionnel : branchez votre boutique e-commerce via une clé ofk_test_ gratuite."
               : "Optionnel : déléguez le suivi terrain ou les retours à votre équipe.",
         completed: doneOptional,
-        href: canApiKeys ? "/espace/cles-api" : "/espace/equipe",
+        href: canApiKeys ? "/dashboard/api-keys" : "/dashboard/team",
         ctaLabel: canApiKeys ? "Clés API" : "Gérer l'équipe",
         optional: true,
       });
@@ -141,7 +141,7 @@ export function buildCompanyOnboardingProgress(params: {
         description:
           "Scannez le bordereau QR d'un colis en retour pour libérer le livreur et mettre à jour le stock.",
         completed: stats.returnReceivedCount > 0,
-        href: "/espace/retours",
+        href: "/dashboard/returns",
         ctaLabel: "Ouvrir Retours au dépôt",
       },
     );

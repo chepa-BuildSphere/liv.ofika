@@ -122,9 +122,9 @@ export async function setPriceAction(
     updateTag(PLATFORM_PRICE_CACHE_TAG);
     revalidatePath("/");
     revalidatePath("/register");
-    revalidatePath("/inscription");
+    revalidatePath("/register");
     revalidatePath("/admin");
-    revalidatePath("/admin/facturation");
+    revalidatePath("/admin/billing");
     refresh();
     return {
       status: "done",
@@ -152,9 +152,9 @@ export async function setPlatformPriceAction(
     updateTag(PLATFORM_PRICE_CACHE_TAG);
     revalidatePath("/");
     revalidatePath("/register");
-    revalidatePath("/inscription");
+    revalidatePath("/register");
     revalidatePath("/admin");
-    revalidatePath("/admin/facturation");
+    revalidatePath("/admin/billing");
     refresh();
     return {
       status: "done",

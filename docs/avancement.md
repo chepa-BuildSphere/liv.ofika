@@ -1,6 +1,6 @@
 # Avancement du projet
 
-> Mis à jour le 18/11/2026. À relire en début de session.
+> Mis à jour le 29/11/2026. À relire en début de session.
 > Le découpage des tâches est dans `taches-mvp.md`.
 
 ## Où on en est
@@ -17,6 +17,41 @@
 | **Phase 7 — Facturation** | ✅ Terminée (7.1 → 7.4 + tarif dynamique `platform_settings`) |
 | **Phase 8 — Tableau de bord et finitions** | ✅ Terminée (8.1 → 8.3) |
 | **Phase 9 & MVP 1 — Tests, preuves enrichies, COD, litiges & tarification dynamique** | ✅ Terminée (9.1 + MVP 1 + session du 18/11/2026) |
+
+### Session du 29/11/2026 — Rôles : gestion par le super admin et séparation livreur / équipe
+
+| Sujet | Détail technique & fichiers |
+|---|---|
+| **Super admin gère les équipes** | Fiche entreprise du back-office : section « Équipe et rôles » (inviter avec un ou plusieurs rôles, modifier les rôles, désactiver/réactiver, nouveau lien). Mêmes écrans que `/dashboard/team` (actions passées en paramètre), actions `team-actions.ts` liées à l'entreprise, session admin relue à chaque appel. Journal au nom de l'admin plateforme (`actorType = PLATFORM_ADMIN`). |
+| **Droits** | `company.manageUsers` = super admin + admin entreprise (matrice, test et `docs/mvp.md` §4.2 mis à jour). Le gestionnaire ne gère pas l'équipe. |
+| **Livreur ≠ équipe** | `src/lib/auth/role-separation.ts` : refus d'un rôle d'entreprise pour un numéro de livreur (invitation, inscription, création d'entreprise) et refus d'ajouter comme livreur un membre d'équipe ; comparaison sur le numéro normalisé. Règle 6 gardée en défense pour d'anciens comptes. Aucun conflit dans la base `dev`. |
+| **Au moins un admin** | Un admin invité mais pas encore activé ne compte plus comme admin actif (évite une entreprise sans admin utilisable). |
+| **Tests** | `team.db.test.ts` (13), `couriers.db.test.ts` (9), création d'entreprise (7), comptes (30) : tous verts. Test réel : numéro de livreur refusé dans le formulaire du back-office. |
+| **Données de test (`dev`)** | Super admin `superadmin.test@example.com`, gestionnaire `gestionnaire.rapports@example.com`, livreur « Livreur Test Parcours ». |
+
+### Session du 29/11/2026 — Rapports d'activité (jour, semaine, mois, trimestre, plage libre)
+
+| Sujet | Détail technique & fichiers |
+|---|---|
+| **Page `/dashboard/reports`** | Entrée « Rapports » dans le menu. Périodes : aujourd'hui, hier, semaine (lundi→dimanche), mois, trimestre, plage libre (≤ 366 jours), flèches période précédente/suivante. Heure d'Abidjan (UTC). |
+| **Contenu** | Créés, envoyés (pris en charge), livrés (dont « Livré forcé »), échecs, partis en retour, retours reçus, annulés, taux de réussite, écart avec la période précédente ; encaissé / attendu / écart, détail par mode de paiement, coût Ofika ; graphiques (jour, semaine ou mois selon la durée) + tableau ; tableau par livreur ; journal des 150 derniers événements. |
+| **Export** | `/dashboard/reports/export` : CSV Excel (« ; », BOM UTF-8, cellules protégées contre les formules) des livraisons ayant bougé sur la période. |
+| **Code** | `src/lib/reports/period.ts` (périodes, fonctions pures), `activity-report.ts` (requêtes, lues dans le journal d'audit et les montants des livraisons), `report-export.ts`. Droit `reports.view` (admin, gestionnaire ; support plateforme en lecture). Livraisons de test exclues. |
+| **Tests** | `period.test.ts` (5), `activity-report.db.test.ts` (journée type, cloisonnement entre entreprises, refus du responsable retours, export). |
+
+### Session du 29/11/2026 — Vérification des colis testée de bout en bout et renforcée
+
+Test réel dans le navigateur : livreur (téléphone A) et client (téléphone B, autre appareil, autre GPS), QR décodé par caméra (OpenCV) depuis l'écran du livreur.
+
+| Sujet | Détail technique & fichiers |
+|---|---|
+| **Bug critique : QR illisibles** | Les 15 bits d'information de format étaient placés lignes/colonnes inversées dans `src/lib/qr/qr-matrix.ts` : aucune caméra ne pouvait lire le QR client ni le QR de référence du bordereau. Corrigé selon ISO/IEC 18004 §7.9 ; non-régression `src/lib/qr/qr-matrix.test.ts` (échoue sur l'ancien code). |
+| **Faille : second téléphone** | Avant : tout téléphone ouvrant le lien régénérait le code et écrasait la preuve (GPS, empreinte) du client ; le code dicté par le vrai client devenait faux. Maintenant le premier téléphone garde la main : un autre appareil est refusé (`ALREADY_SCANNED`, événement `QR_RESCAN_REJECTED`). |
+| **Code stable au rechargement** | Le code à 4 chiffres est dérivé par HMAC (`deriveHandoverCode`, clé dérivée de `ENCRYPTION_KEY`, QR + heure du 1er scan) : la même page rechargée réaffiche le même code ; seule l'empreinte reste en base. |
+| **Contrôle GPS à la remise** | `src/lib/deliveries/geo.ts` : distance client (scan) ↔ livreur (saisie). Tolérance 250 m + précisions annoncées (≤ 500 m chacune). Écart trop grand : livraison validée (spec §7) mais alerte `GPS_DISTANCE_MISMATCH` (tableau de bord + historique). Distance affichée dans l'historique. Migration écrite à la main `drizzle/0006_security_alert_gps.sql`, **appliquée sur `dev` seulement**. |
+| **Interface** | Compte à rebours sur la page client `/c/<jeton>` ; texte trompeur « code reçu par SMS » corrigé côté livreur ; moyen de paiement en français dans l'historique. |
+| **Tests** | 3 nouveaux tests base (`deliveries.db.test.ts`), 5 tests `geo.test.ts`, 5 tests QR. |
+| **À faire avant la mise en ligne** | Appliquer `drizzle/0006_security_alert_gps.sql` sur la branche `production` (avec accord). Vérifier `APP_URL` : en local il pointe vers le site Vercel, donc les QR générés en local envoient le client sur la production. |
 
 ### Session du 18/11/2026 — Tarification dynamique depuis la base, Console Super Admin & correctifs
 

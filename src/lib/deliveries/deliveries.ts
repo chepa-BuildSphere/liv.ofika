@@ -969,6 +969,15 @@ function resolveCourierLabel(id: unknown, courierNames?: Map<string, string>): s
 }
 
 /** Formate un événement d'audit en libellé et résumé lisibles pour la timeline. */
+const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  CASH: "Espèces",
+  WAVE: "Wave",
+  ORANGE_MONEY: "Orange Money",
+  MTN_MOMO: "MTN Mobile Money",
+  MOOV_MONEY: "Moov Money",
+  OTHER: "Autre",
+};
+
 export function describeDeliveryEvent(
   ev: Pick<AuditRow, "eventType" | "fromStatus" | "toStatus" | "payload">,
   courierNames?: Map<string, string>,
@@ -1054,9 +1063,15 @@ export function describeDeliveryEvent(
     case "DELIVERY_DELIVERED": {
       const method = cleanText(payload?.proofMethod);
       const proof = method ? (PROOF_METHOD_LABELS[method] ?? method) : null;
+      const distance =
+        typeof payload?.clientCourierDistanceM === "number" ? payload.clientCourierDistanceM : null;
+      const parts = [
+        proof ? `Preuve : ${proof}` : null,
+        distance !== null ? `client et livreur à ${distance.toLocaleString("fr-FR")} m l'un de l'autre` : null,
+      ].filter(Boolean);
       return {
         label: "Livraison effectuée",
-        summary: proof ? `Preuve : ${proof}` : null,
+        summary: parts.length ? parts.join(" · ") : null,
       };
     }
 
@@ -1128,6 +1143,23 @@ export function describeDeliveryEvent(
         summary: "Le client doit scanner depuis son propre téléphone",
       };
 
+    case "QR_RESCAN_REJECTED":
+      return {
+        label: "Second téléphone refusé",
+        summary: "Le QR avait déjà été scanné par un autre téléphone : le code du client est resté inchangé",
+      };
+
+    case "GPS_DISTANCE_MISMATCH": {
+      const distance = typeof payload?.distanceM === "number" ? payload.distanceM : null;
+      return {
+        label: "Alerte : client et livreur éloignés",
+        summary:
+          distance !== null
+            ? `${distance.toLocaleString("fr-FR")} m entre le téléphone du client et celui du livreur au moment de la remise`
+            : "Positions incohérentes au moment de la remise",
+      };
+    }
+
     case "QR_CODE_REJECTED": {
       const remaining =
         typeof payload?.remainingAttempts === "number" ? payload.remainingAttempts : null;
@@ -1154,12 +1186,13 @@ export function describeDeliveryEvent(
 
     case "PAYMENT_COLLECTED": {
       const amount = typeof payload?.amountCollected === "number" ? payload.amountCollected : null;
-      const method = cleanText(payload?.paymentMethod);
+      const rawMethod = cleanText(payload?.paymentMethod);
+      const method = rawMethod ? (PAYMENT_METHOD_LABELS[rawMethod] ?? rawMethod) : null;
       return {
         label: "Paiement encaissé",
         summary:
           amount !== null
-            ? `${amount.toLocaleString("fr-FR")} F CFA${method ? ` via ${method}` : ""}`
+            ? `${amount.toLocaleString("fr-FR")} F CFA${method ? ` · ${method}` : ""}`
             : null,
       };
     }

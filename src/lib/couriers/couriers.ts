@@ -6,6 +6,7 @@ import type { CompanyUserIdentity } from "@/lib/auth/company-user";
 import { can, userActor } from "@/lib/auth/permissions";
 import { tenantScope } from "@/lib/tenant/scope";
 import { normalizePhone, PHONE_HINT } from "@/lib/validation";
+import { isCompanyUserPhone, TEAM_PHONE_MESSAGE } from "@/lib/auth/role-separation";
 
 // Livreurs d'une entreprise (mvp.md §4.1 règle 3, matrice « Créer un livreur /
 // le rattacher / le détacher » : admin entreprise et gestionnaire).
@@ -62,6 +63,10 @@ export async function addCourier(db: Executor, actor: CompanyUserIdentity, input
   if (Object.keys(fields).length || !phone) throw new CourierError("INVALID", "Formulaire incomplet.", fields);
 
   return db.transaction(async (tx) => {
+    // Séparation des profils : un membre d'une équipe entreprise ne peut pas devenir livreur.
+    if (await isCompanyUserPhone(tx, phone)) {
+      throw new CourierError("INVALID", TEAM_PHONE_MESSAGE, { phone: TEAM_PHONE_MESSAGE });
+    }
     // Le livreur est global (un seul compte par téléphone) : recherche sur toute la plateforme.
     const [existing] = await tx.select().from(couriers).where(eq(couriers.phone, phone)).limit(1).for("update");
 

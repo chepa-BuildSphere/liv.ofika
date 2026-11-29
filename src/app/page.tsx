@@ -1,601 +1,525 @@
 import Link from "next/link";
 import Image from "next/image";
+import { ofkFontVars } from "./ofk-fonts";
 import { getCachedPlatformPrice } from "@/lib/billing/public-price";
 import {
   RevealOnScroll,
-  EditorialMobileMenu,
-  LiveBordereauShowcase,
-  ManyIntoOneDiagram,
-  LiveApiSandbox,
-  FieldComparisonChecklist,
+  MobileMenu,
+  LiveDeliveryDemo,
+  ApiSnippet,
+  WindowChrome,
 } from "./minimalist-home-client";
 
-function buildFaqEntries(pricePerDelivery: number) {
-  const formattedPrice = pricePerDelivery.toLocaleString("fr-FR");
+/* Page d'accueil : style minimaliste éditorial (skill minimalist-ui).
+   Palette monochrome chaude, orange réservé aux actions principales. */
+
+
+const GITHUB_URL = "https://github.com/chepa-BuildSphere/liv.ofika";
+
+function buildFaq(price: string | null) {
   return [
     {
-      question: "Combien coûte le service ?",
-      answer: `Seulement ${formattedPrice} F CFA par livraison validée au client. Il n'y a aucun abonnement mensuel, aucun frais d'installation et aucun engagement. Si le client est absent ou refuse le colis, la course revient au dépôt sans frais.`,
+      q: "Combien coûte le service ?",
+      a: `${price ? `${price} F CFA par livraison remise au client. ` : "Vous payez uniquement les livraisons remises au client. "}Pas d'abonnement, pas de frais d'installation, pas d'engagement. Si le client est absent ou refuse le colis, la course ne vous est pas facturée.`,
     },
     {
-      question: "Comment protéger le livreur ?",
-      answer:
-        "Pour clôturer une remise, le client scanne le QR code et dicte un code secret à 4 chiffres au livreur. Associé au point GPS d'arrivée, ce code prouve de façon irréfutable que le colis a bien été remis en main propre.",
+      q: "Comment le livreur est-il protégé ?",
+      a: "Pour clôturer une remise, le client scanne le QR code et dicte un code à 4 chiffres au livreur. Avec la position GPS d'arrivée, ce code prouve que le colis a bien été remis en main propre.",
     },
     {
-      question: "Et si le client refuse le colis ?",
-      answer:
-        "Le livreur déclare le motif d'échec directement depuis son téléphone et le colis passe en retour au dépôt. Le soir au magasin, le gérant scanne le QR code du colis retourné pour libérer immédiatement la responsabilité du livreur.",
+      q: "Et si le client refuse le colis ?",
+      a: "Le livreur indique le motif depuis son téléphone et le colis part en retour. Le soir, le gérant scanne le QR du colis rapporté au magasin : la responsabilité du livreur est levée.",
     },
     {
-      question: "Faut-il installer une appli ?",
-      answer:
-        "Non, rien à télécharger. Ofika s'ouvre directement dans Google Chrome sur n'importe quel téléphone Android avec le numéro du livreur et son code PIN à 6 chiffres, même avec une petite connexion mobile.",
+      q: "Faut-il installer une application ?",
+      a: "Non. Ofika s'ouvre dans Google Chrome sur n'importe quel téléphone Android, avec le numéro du livreur et son code PIN à 6 chiffres. Une petite connexion mobile suffit.",
     },
     {
-      question: "Quel délai pour démarrer ?",
-      answer:
-        "Deux minutes. Créez votre compte entreprise avec le nom de votre boutique et votre adresse e-mail, ajoutez vos livreurs puis saisissez ou importez vos commandes Excel ou WhatsApp.",
+      q: "Combien de temps pour démarrer ?",
+      a: "Quelques minutes. Créez le compte de votre boutique, ajoutez vos livreurs, puis saisissez vos commandes ou importez votre fichier Excel.",
     },
     {
-      question: "Salariés et indépendants ?",
-      answer:
-        "Oui. Chaque entreprise gère ses livreurs salariés et peut également rattacher des coursiers multi-entreprises. Chaque commerçant garde une visibilité strictement cloisonnée sur ses propres colis.",
+      q: "Livreurs salariés et indépendants ?",
+      a: "Les deux. Chaque entreprise gère ses livreurs et ne voit que ses propres colis : les données de chaque boutique restent séparées.",
     },
   ];
 }
 
+const STEPS = [
+  {
+    n: "01",
+    title: "Enregistrer",
+    text: "Saisissez la commande reçue sur WhatsApp ou importez votre fichier Excel. Chaque colis reçoit son bordereau avec QR code.",
+  },
+  {
+    n: "02",
+    title: "Pointer",
+    text: "Le livreur ouvre Ofika dans Chrome, sans rien installer. Devant le portail, un appui enregistre sa position GPS.",
+  },
+  {
+    n: "03",
+    title: "Remettre",
+    text: "Le client scanne le QR code et dicte son code à 4 chiffres. La remise est prouvée, le livreur est couvert.",
+  },
+];
+
+const BEFORE_AFTER = [
+  {
+    before: "Le client dit n'avoir rien reçu et réclame un remboursement.",
+    after: "Le code dicté par le client prouve la remise, heure à l'appui.",
+  },
+  {
+    before: "Le livreur est accusé à tort dès qu'une remise est contestée.",
+    after: "La preuve enregistrée protège le travail et la paie du livreur.",
+  },
+  {
+    before: "Impossible de savoir si le livreur s'est vraiment déplacé.",
+    after: "La position GPS et l'heure d'arrivée sont enregistrées sur place.",
+  },
+  {
+    before: "Les colis refusés traînent plusieurs jours au fond du sac.",
+    after: "Les retours sont scannés au magasin en deux minutes.",
+  },
+  {
+    before: "Les comptes du soir prennent plus d'une heure.",
+    after: "Un relevé clair par livreur et par mode d'encaissement.",
+  },
+];
+
 export default async function Home() {
   const pricePerDelivery = await getCachedPlatformPrice();
-  const formattedPrice = pricePerDelivery.toLocaleString("fr-FR");
-  const faqEntries = buildFaqEntries(pricePerDelivery);
+  // Prix lu uniquement en base (platform_settings). Absent = on n'affiche aucun chiffre.
+  const price = pricePerDelivery === null ? null : pricePerDelivery.toLocaleString("fr-FR");
+  const faq = buildFaq(price);
 
   const pricingRows = [
-    {
-      label: "Abonnement mensuel",
-      manual: "Aucun, mais pertes non suivies",
-      ofika: "0 F CFA",
-    },
-    {
-      label: "Colis refusés ou retournés",
-      manual: "Souvent égarés ou contestés",
-      ofika: "Gratuit et scanné",
-    },
-    {
-      label: "Livreurs et membres d'équipe",
-      manual: "Appels multiples",
-      ofika: "Illimités",
-    },
-    {
-      label: "Preuve légale de remise",
-      manual: "Parole contre parole",
-      ofika: "QR 3 min + code 4 chiffres + GPS",
-    },
-    {
-      label: "Bordereaux PDF et API REST",
-      manual: "Non inclus",
-      ofika: "Inclus dès l'ouverture",
-    },
+    { label: "Abonnement mensuel", value: "0 F CFA" },
+    { label: "Colis refusés ou retournés", value: "Non facturés" },
+    { label: "Livreurs et membres d'équipe", value: "Illimités" },
+    { label: "Preuve de remise", value: "QR + code à 4 chiffres + GPS" },
+    { label: "Bordereaux PDF et API", value: "Inclus" },
   ];
 
   return (
-    <div className="ofika-editorial min-h-[100svh] bg-[#eef0f3] text-[#0a0a0a]">
-      <link
-        rel="stylesheet"
-        precedence="default"
-        href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap"
-      />
+    <div className={`ofk-min ${ofkFontVars}`}>
+      <div className="ofk-ambient" aria-hidden="true" />
 
-      {/* ── TOP ROW (8px outer margin, 8px gaps, tactile flat tiles) ── */}
-      <header className="sticky top-0 z-30 bg-[#eef0f3] p-2">
-        <div className="flex items-stretch gap-1.5 sm:gap-2">
-          <Link
-            href="/"
-            className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] bg-[#0a0a0a] px-3 text-base font-semibold tracking-tight text-white transition-opacity duration-150 hover:opacity-90 sm:h-12 sm:px-4 sm:text-xl"
-          >
-            Ofika <span className="ml-1.5 text-[#ea580c]">Delivery</span>
+      {/* ── Navigation ── */}
+      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/80 backdrop-blur-md">
+        <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
+          <Link href="/" className="ofk-serif text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
+            Ofika<span className="text-[var(--accent)]">.</span>
           </Link>
 
-          <nav
-            aria-label="Navigation principale"
-            className="hidden min-w-0 flex-1 items-center justify-between gap-4 rounded-[8px] bg-[#e2e5ea] px-5 lg:flex"
-          >
-            <div className="flex items-center gap-6">
-              <a
-                href="#how-it-works"
-                className="whitespace-nowrap text-sm text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
-              >
-                Fonctionnement
-              </a>
-              <a
-                href="#pricing"
-                className="whitespace-nowrap text-sm text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
-              >
-                Tarifs
-              </a>
-              <a
-                href="#developers"
-                className="whitespace-nowrap text-sm text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
-              >
-                Développeurs
-              </a>
-              <Link
-                href="/courier/login"
-                className="whitespace-nowrap text-sm text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
-              >
-                Livreurs
-              </Link>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <Link
-                href="/login"
-                className="whitespace-nowrap text-sm font-semibold text-[#0a0a0a] transition-opacity duration-150 hover:opacity-65"
-              >
-                Connexion
-              </Link>
-            </div>
+          <nav aria-label="Navigation principale" className="hidden items-center gap-8 text-sm text-[var(--muted)] lg:flex">
+            <a href="#how-it-works" className="ofk-navlink">Fonctionnement</a>
+            <a href="#pricing" className="ofk-navlink">Tarifs</a>
+            <a href="#developers" className="ofk-navlink">Développeurs</a>
+            <a href="#faq" className="ofk-navlink">Questions</a>
+            <Link href="/courier/login" className="ofk-navlink">Livreurs</Link>
           </nav>
 
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-2 lg:flex-none">
-            <EditorialMobileMenu />
-            <Link
-              href="/register"
-              className="inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] bg-[#c2410c] px-3.5 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#9a3412] active:scale-[0.98] sm:h-12 sm:px-5"
-            >
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="ofk-navlink hidden px-3 text-sm text-[var(--ink)] sm:inline-flex">
+              Connexion
+            </Link>
+            <Link href="/register" className="ofk-btn-primary hidden h-10 px-4 text-sm sm:inline-flex">
               Créer un compte
             </Link>
+            <MobileMenu />
           </div>
         </div>
       </header>
 
       <main>
-        {/* ── HERO : TWO-BY-TWO BOARD (editorial-report) ── */}
-        <section className="px-2 pb-2">
-          <div className="grid grid-cols-1 gap-2 lg:min-h-[calc(100svh-72px)] lg:grid-cols-12">
-            {/* Case haut gauche : Titre + énoncé + action */}
-            <div className="flex flex-col justify-between rounded-[8px] bg-[#ffffff] p-6 sm:p-8 lg:col-span-6">
-              <div className="pt-2 sm:pt-4">
-                <h1 className="text-[40px] leading-[0.96] tracking-[-0.03em] text-[#0a0a0a] lg:text-[68px]">
-                  Livrez sans palabres.
-                </h1>
-                <p className="mt-5 max-w-[42ch] text-[20px] leading-[1.45] text-[#52525b]">
-                  Chaque remise à Abidjan est prouvée par QR code, code secret à 4 chiffres et point GPS. Le commerçant est rassuré, le livreur est protégé.
-                </p>
-              </div>
-
-              <div
-                data-onboarding-target="visitor-hero-cta"
-                className="mt-8 flex flex-wrap items-center gap-5"
-              >
-                <Link
-                  href="/register"
-                  className="inline-flex h-12 items-center justify-center rounded-[8px] bg-[#c2410c] px-6 text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#9a3412] active:scale-[0.98]"
-                >
+        {/* ── Hero ── */}
+        <section className="px-5 pb-20 pt-20 sm:px-8 lg:pb-28 lg:pt-28">
+          <div className="mx-auto max-w-5xl">
+            <RevealOnScroll index={0}>
+              <span className="ofk-tag ofk-tag-green">Abidjan · Preuve de livraison</span>
+            </RevealOnScroll>
+            <RevealOnScroll index={1}>
+              <h1 className="ofk-serif mt-7 max-w-[16ch] text-[52px] leading-[1.02] tracking-[-0.03em] text-[var(--ink)] sm:text-[72px] lg:text-[92px]">
+                Livrez sans <em className="italic text-[var(--muted)]">palabres.</em>
+              </h1>
+            </RevealOnScroll>
+            <RevealOnScroll index={2} className="mt-8 grid gap-10 lg:grid-cols-12 lg:items-end">
+              <p className="max-w-[46ch] text-lg leading-[1.6] text-[var(--body)] lg:col-span-7">
+                Chaque remise est prouvée par un QR code, un code à 4 chiffres dicté par le client et la position GPS du livreur. Le commerçant est rassuré, le livreur est protégé.
+              </p>
+              <div data-onboarding-target="visitor-hero-cta" className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
+                <Link href="/register" className="ofk-btn-primary h-12 px-6">
                   Créer mon compte
                 </Link>
-                <Link
-                  href="/courier/login"
-                  className="text-base font-semibold text-[#0a0a0a] underline decoration-[#0a0a0a]/35 underline-offset-4 transition-opacity duration-150 hover:opacity-70"
-                >
-                  Accès livreur terrain
+                <Link href="/courier/login" className="ofk-btn-ghost h-12 px-5">
+                  Accès livreur
                 </Link>
               </div>
-            </div>
+            </RevealOnScroll>
+            <RevealOnScroll index={3}>
+              <p className="ofk-mono mt-8 text-[12px] uppercase tracking-[0.06em] text-[var(--muted)]">
+                {price ? `${price} F CFA par livraison réussie · ` : ""}sans abonnement · sans carte bancaire
+              </p>
+            </RevealOnScroll>
+          </div>
 
-            {/* Case haut droite : Photographie Abidjan Plateau avec mouvement signature Image Shutter */}
-            <div className="ofika-shutter-frame relative min-h-[260px] overflow-hidden rounded-[8px] bg-[#0a0a0a] lg:col-span-6">
+          <RevealOnScroll index={4} className="mx-auto mt-16 max-w-6xl lg:mt-20">
+            <figure className="ofk-photo aspect-[16/9] sm:aspect-[21/9]">
               <Image
                 src="/abidjan-street-dispatch.jpg"
-                alt="Coursier à moto circulant sur une avenue ensoleillée d'Abidjan Plateau"
+                alt="Livreur à moto sur une avenue d'Abidjan"
                 width={1400}
                 height={788}
                 priority
-                className="ofika-shutter-img h-full w-full object-cover grayscale contrast-[1.06]"
+                sizes="(min-width: 1152px) 1152px, 100vw"
+                className="h-full w-full object-cover"
               />
-            </div>
-
-            {/* Case bas gauche : Photographie remise de colis */}
-            <div className="relative min-h-[260px] overflow-hidden rounded-[8px] bg-[#e2e5ea] lg:col-span-6">
-              <Image
-                src="/hero-delivery.jpg"
-                alt="Livreur Ofika Delivery présentant son écran QR code lors de la remise d'un colis à Abidjan"
-                width={1200}
-                height={800}
-                priority
-                className="h-full w-full object-cover grayscale contrast-[1.06]"
-              />
-            </div>
-
-            {/* Case bas droite : Deux tuiles carrées côte à côte */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:col-span-6">
-              <RevealOnScroll
-                index={0}
-                className="flex flex-col justify-between rounded-[8px] bg-[#0a0a0a] p-6 text-white sm:p-7"
-              >
-                <p className="text-[20px] leading-[1.35] text-white">
-                  Le client scanne, dicte 4 chiffres. Parole contre parole disparaît des comptes du soir.
-                </p>
-                <p className="mt-6 text-sm text-[#a1a1aa]">
-                  Preuve horodatée · Chaîne d&apos;audit SHA-256
-                </p>
-              </RevealOnScroll>
-
-              <RevealOnScroll
-                index={1}
-                className="flex flex-col justify-between rounded-[8px] bg-[#c2410c] p-6 text-white sm:p-7"
-              >
-                <p className="text-[20px] leading-[1.35] text-white tabular-nums">
-                  {formattedPrice} F CFA par course livrée. Zéro abonnement, zéro frais sur les retours.
-                </p>
-                <p className="mt-6 text-sm text-white">
-                  Inscription en 2 minutes sans carte bancaire
-                </p>
-              </RevealOnScroll>
-            </div>
-          </div>
+            </figure>
+          </RevealOnScroll>
         </section>
 
-        {/* ── SECTION 1 : SHOWCASE INTERACTIF (INPUT HALF / OUTPUT HALF) ── */}
-        <LiveBordereauShowcase />
-
-        {/* ── SPOT FILM 20 SECONDES (IMAGE ANIMÉE DU PROJET) ── */}
-        <section className="bg-[#0a0a0a] px-4 py-20 text-white sm:px-8 lg:py-28">
-          <div className="mx-auto max-w-6xl">
-            <RevealOnScroll index={0} className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-6">
-                <h2 className="text-[30px] leading-[1.02] text-white lg:text-[42px]">
-                  Abidjan en vingt secondes.
-                </h2>
-              </div>
-              <div className="lg:col-span-6">
-                <p className="text-base leading-[1.55] text-[#d4d4d8]">
-                  De l&apos;enlèvement au magasin jusqu&apos;à la validation du code client devant le portail, voyez le circuit complet sans application lourde.
-                </p>
-              </div>
-            </RevealOnScroll>
-
-            <RevealOnScroll index={1} className="mt-10 overflow-hidden rounded-[8px] bg-black">
-              <video
-                src="/ofika-promo-20s.mp4"
-                poster="/abidjan-street-dispatch.jpg"
-                controls
-                playsInline
-                preload="metadata"
-                className="aspect-video w-full object-cover"
-              >
-                Votre navigateur ne supporte pas la lecture vidéo HTML5.
-              </video>
-            </RevealOnScroll>
-          </div>
-        </section>
-
-        {/* ── SECTION 2 : FONCTIONNEMENT (AXE 42% + DIAGRAMME MANY-INTO-ONE) ── */}
+        {/* ── Fonctionnement ── */}
         <section
           id="how-it-works"
           data-onboarding-target="visitor-how-it-works"
-          className="bg-[#eef0f3] px-4 py-24 sm:px-8 lg:py-36"
+          className="border-t border-[var(--line)] px-5 py-24 sm:px-8 lg:py-32"
         >
-          <div className="mx-auto max-w-6xl">
-            <RevealOnScroll index={0} className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <h2 className="text-[30px] leading-[1.02] text-[#0a0a0a] lg:text-[42px]">
-                  Trois gestes nets.
-                </h2>
-                <p className="mt-5 text-base leading-[1.55] text-[#52525b] lg:max-w-[38ch]">
-                  L&apos;entreprise enregistre la course, le livreur pointe devant le client dans Google Chrome, le client lit son code.
-                </p>
-              </div>
-
-              <div className="lg:col-span-7">
-                <figure>
-                  <div className="overflow-hidden rounded-[8px] bg-[#e2e5ea]">
-                    <Image
-                      src="/parcel-handover-closeup.jpg"
-                      alt="Mains d'une commerçante préparant un colis kraft scellé sur un comptoir en bois à Abidjan"
-                      width={1200}
-                      height={900}
-                      loading="lazy"
-                      className="aspect-[4/3] w-full object-cover grayscale contrast-[1.05]"
-                    />
-                  </div>
-                  <figcaption className="mt-3 text-sm text-[#52525b]">
-                    Préparation des commandes au comptoir avant remise au coursier.
-                  </figcaption>
-                </figure>
-              </div>
+          <div className="mx-auto max-w-5xl">
+            <RevealOnScroll className="max-w-2xl">
+              <p className="ofk-eyebrow">Fonctionnement</p>
+              <h2 className="ofk-h2 mt-4">Trois gestes, une preuve.</h2>
+              <p className="mt-5 text-lg leading-[1.6] text-[var(--body)]">
+                La boutique enregistre la course, le livreur pointe devant le client, le client dicte son code.
+              </p>
             </RevealOnScroll>
 
-            <ManyIntoOneDiagram />
-
-            <FieldComparisonChecklist />
+            <ol className="mt-16 grid gap-0 md:grid-cols-3 md:gap-10">
+              {STEPS.map((step, i) => (
+                <RevealOnScroll as="li" key={step.n} index={i} className="border-t border-[var(--ink)] pb-10 pt-5 md:pb-0">
+                  <span className="ofk-mono text-[12px] text-[var(--muted)]">{step.n}</span>
+                  <h3 className="ofk-serif mt-3 text-[30px] leading-[1.1] tracking-[-0.02em]">{step.title}</h3>
+                  <p className="mt-3 leading-[1.6] text-[var(--body)]">{step.text}</p>
+                </RevealOnScroll>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* ── SECTION 3 : TARIFICATION (GRANDE TABLE COMPARATIVE + PHOTO COMMERÇANTE) ── */}
+        {/* ── Bento : démo + preuves ── */}
+        <section
+          id="showcase"
+          data-onboarding-target="visitor-live-demo"
+          className="bg-[var(--bone)] px-5 py-24 sm:px-8 lg:py-32"
+        >
+          <div className="mx-auto max-w-6xl">
+            <RevealOnScroll className="mx-auto max-w-5xl">
+              <p className="ofk-eyebrow">Essayez</p>
+              <h2 className="ofk-h2 mt-4 max-w-[18ch]">Du message WhatsApp à la remise prouvée.</h2>
+            </RevealOnScroll>
+
+            <div className="mt-14 grid gap-4 lg:grid-cols-12">
+              <RevealOnScroll index={0} className="min-w-0 lg:col-span-7 lg:row-span-2">
+                <LiveDeliveryDemo />
+              </RevealOnScroll>
+
+              <RevealOnScroll index={1} className="ofk-card lg:col-span-5">
+                <span className="ofk-tag ofk-tag-blue">Code client</span>
+                <h3 className="ofk-h3 mt-5">Quatre chiffres, et la discussion est close.</h3>
+                <p className="mt-3 leading-[1.6] text-[var(--body)]">
+                  Le code n&apos;est connu que du client. Tant qu&apos;il ne l&apos;a pas dicté, la livraison n&apos;est pas validée.
+                </p>
+                <div className="mt-6 flex gap-2" aria-hidden="true">
+                  {["4", "8", "2", "9"].map((d) => (
+                    <kbd key={d} className="ofk-kbd ofk-kbd-lg">{d}</kbd>
+                  ))}
+                </div>
+              </RevealOnScroll>
+
+              <RevealOnScroll index={2} className="ofk-card lg:col-span-5">
+                <span className="ofk-tag ofk-tag-yellow">Position GPS</span>
+                <h3 className="ofk-h3 mt-5">Le déplacement est enregistré.</h3>
+                <p className="ofk-mono mt-4 text-sm text-[var(--body)]">
+                  5.3498° N, 3.9874° O · ±11 m
+                  <br />
+                  09:41:07 · Cocody Ambassades
+                </p>
+              </RevealOnScroll>
+
+              <RevealOnScroll index={3} className="ofk-card lg:col-span-4">
+                <span className="ofk-tag ofk-tag-green">Sans application</span>
+                <h3 className="ofk-h3 mt-5">Chrome suffit.</h3>
+                <p className="mt-3 leading-[1.6] text-[var(--body)]">
+                  Numéro de téléphone et code PIN. Fonctionne sur les petits téléphones Android et en 3G.
+                </p>
+              </RevealOnScroll>
+
+              <RevealOnScroll index={4} className="lg:col-span-4">
+                <figure className="ofk-photo h-full min-h-[240px]">
+                  <Image
+                    src="/parcel-handover-closeup.jpg"
+                    alt="Commerçante préparant un colis sur un comptoir à Abidjan"
+                    width={1200}
+                    height={900}
+                    sizes="(min-width: 1024px) 380px, 100vw"
+                    className="h-full w-full object-cover"
+                  />
+                </figure>
+              </RevealOnScroll>
+
+              <RevealOnScroll index={5} className="ofk-card lg:col-span-4">
+                <span className="ofk-tag ofk-tag-red">Retours</span>
+                <h3 className="ofk-h3 mt-5">Rien ne se perd au fond du sac.</h3>
+                <p className="mt-3 leading-[1.6] text-[var(--body)]">
+                  Le gérant scanne le colis rapporté au magasin et libère le livreur de sa responsabilité.
+                </p>
+              </RevealOnScroll>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Avant / après ── */}
+        <section className="px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto max-w-5xl">
+            <RevealOnScroll className="max-w-2xl">
+              <p className="ofk-eyebrow">Avant, après</p>
+              <h2 className="ofk-h2 mt-4">Fini la parole contre parole.</h2>
+            </RevealOnScroll>
+
+            <RevealOnScroll index={1} className="mt-14">
+              <div className="hidden grid-cols-2 gap-10 border-b border-[var(--ink)] pb-3 text-sm md:grid">
+                <span className="text-[var(--muted)]">Carnet et WhatsApp</span>
+                <span className="font-medium text-[var(--ink)]">Avec Ofika</span>
+              </div>
+              <ul>
+                {BEFORE_AFTER.map((row) => (
+                  <li key={row.before} className="grid gap-2 border-b border-[var(--line)] py-5 md:grid-cols-2 md:gap-10">
+                    <p className="text-[var(--muted)] line-through decoration-[var(--line-strong)] decoration-1">{row.before}</p>
+                    <p className="text-[var(--ink)]">{row.after}</p>
+                  </li>
+                ))}
+              </ul>
+            </RevealOnScroll>
+          </div>
+        </section>
+
+        {/* ── Vidéo ── */}
+        <section className="bg-[var(--bone)] px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto max-w-5xl">
+            <RevealOnScroll className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-6">
+                <p className="ofk-eyebrow">En vidéo</p>
+                <h2 className="ofk-h2 mt-4">Abidjan en vingt secondes.</h2>
+              </div>
+              <p className="leading-[1.6] text-[var(--body)] lg:col-span-6">
+                Du retrait au magasin jusqu&apos;au code dicté devant le portail : le circuit complet, sans application à installer.
+              </p>
+            </RevealOnScroll>
+            <RevealOnScroll index={1} className="mt-12">
+              <WindowChrome title="ofika-promo-20s.mp4">
+                <video
+                  src="/ofika-promo-20s.mp4"
+                  poster="/abidjan-street-dispatch.jpg"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="aspect-video w-full bg-[var(--bone)] object-cover"
+                >
+                  Votre navigateur ne lit pas cette vidéo.
+                </video>
+              </WindowChrome>
+            </RevealOnScroll>
+          </div>
+        </section>
+
+        {/* ── Tarifs ── */}
         <section
           id="pricing"
           data-onboarding-target="visitor-pricing"
-          className="bg-[#ffffff] px-4 py-24 sm:px-8 lg:py-36"
+          className="px-5 py-24 sm:px-8 lg:py-32"
         >
-          <div className="mx-auto max-w-6xl">
-            <RevealOnScroll index={0} className="grid grid-cols-1 items-end gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-6">
-                <h2 className="text-[30px] leading-[1.02] text-[#0a0a0a] lg:text-[42px]">
-                  Un tarif par livraison.
-                </h2>
-                <p className="mt-5 text-base leading-[1.55] text-[#52525b] lg:max-w-[44ch]">
-                  Vous réglez uniquement les livraisons confirmées par le client final. Les échecs, absences et retours au magasin restent gratuits.
-                </p>
-              </div>
-
-              <div className="lg:col-span-6">
-                <figure>
-                  <div className="overflow-hidden rounded-[8px] bg-[#eef0f3]">
-                    <Image
-                      src="/pricing-payment.jpg"
-                      alt="Commerçante abidjanaise consultant son relevé mensuel transparent sur tablette"
-                      width={1000}
-                      height={750}
-                      loading="lazy"
-                      className="aspect-[4/3] w-full object-cover object-top"
-                    />
-                  </div>
-                  <figcaption className="mt-3 text-sm text-[#52525b]">
-                    Relevé mensuel détaillé accessible en temps réel pour chaque boutique.
-                  </figcaption>
-                </figure>
-              </div>
+          <div className="mx-auto grid max-w-5xl gap-14 lg:grid-cols-12">
+            <RevealOnScroll className="lg:col-span-5">
+              <p className="ofk-eyebrow">Tarifs</p>
+              <h2 className="ofk-h2 mt-4">Un seul prix, par livraison réussie.</h2>
+              <p className="mt-5 leading-[1.6] text-[var(--body)]">
+                Vous payez uniquement les colis remis au client. Absences, refus et retours au magasin ne sont pas facturés.
+              </p>
             </RevealOnScroll>
 
-            {/* Blocs empilés dédiés téléphone (< md) */}
-            <div className="mt-12 space-y-6 md:hidden">
-              <RevealOnScroll index={1} className="rounded-[8px] bg-[#eef0f3] p-6">
-                <h3 className="text-[20px] leading-[1.35] text-[#0a0a0a]">Carnet et WhatsApp</h3>
-                <p className="mt-1 text-base text-[#52525b]">Gestion manuelle</p>
-                <dl className="mt-6 space-y-4 text-base">
-                  {pricingRows.map((row) => (
-                    <div key={row.label}>
-                      <dt className="text-sm text-[#52525b]">{row.label}</dt>
-                      <dd className="mt-0.5 font-semibold text-[#0a0a0a]">{row.manual}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </RevealOnScroll>
-
-              <RevealOnScroll index={2} className="rounded-[8px] bg-[#c2410c] p-6 text-white">
-                <h3 className="text-[20px] leading-[1.35] text-white">Ofika Delivery</h3>
-                <p className="mt-1 text-[20px] tabular-nums text-white">
-                  {formattedPrice} F CFA / course réussie
-                </p>
-                <dl className="mt-6 space-y-4 text-base">
-                  {pricingRows.map((row) => (
-                    <div key={row.label}>
-                      <dt className="text-sm text-white/90">{row.label}</dt>
-                      <dd className="mt-0.5 font-semibold text-white">{row.ofika}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="mt-6">
-                  <Link
-                    href="/register"
-                    className="inline-flex h-12 w-full items-center justify-center rounded-[6px] bg-[#0a0a0a] px-5 text-base font-semibold text-white"
-                  >
-                    Créer un compte
-                  </Link>
+            <RevealOnScroll index={1} className="ofk-card lg:col-span-7">
+              {price ? (
+                <div className="flex items-baseline gap-3">
+                  <span className="ofk-serif text-[72px] leading-none tracking-[-0.03em] tabular-nums">{price}</span>
+                  <span className="text-[var(--muted)]">F CFA / livraison</span>
                 </div>
-              </RevealOnScroll>
-            </div>
-
-            {/* Grande table typographique bureau (>= md) */}
-            <RevealOnScroll index={1} className="mt-14 hidden overflow-hidden rounded-[8px] md:block">
-              <table className="ofika-pricing-table w-full border-collapse text-left">
-                <thead>
-                  <tr>
-                    <th className="w-[40%] bg-[#eef0f3] p-6 align-top text-base font-semibold text-[#0a0a0a]">
-                      Ce que vous comparez
-                    </th>
-                    <th className="w-[30%] bg-[#eef0f3] p-6 align-top text-[20px] font-semibold text-[#0a0a0a]">
-                      Carnet et WhatsApp
-                    </th>
-                    <th className="w-[30%] bg-[#c2410c] p-6 align-top text-[20px] font-semibold tabular-nums text-white">
-                      Ofika · {formattedPrice} F CFA
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="text-base">
-                  {pricingRows.map((row, idx) => {
-                    const rowBg = idx % 2 === 0 ? "bg-[#ffffff]" : "bg-[#eef0f3]";
-                    return (
-                      <tr key={row.label}>
-                        <td className={`${rowBg} p-5 font-semibold text-[#0a0a0a]`}>{row.label}</td>
-                        <td className={`${rowBg} p-5 text-[#52525b]`}>{row.manual}</td>
-                        <td className="bg-[#c2410c] p-5 font-semibold text-white">{row.ofika}</td>
-                      </tr>
-                    );
-                  })}
-                  <tr>
-                    <td className="bg-[#eef0f3] p-5" />
-                    <td className="bg-[#eef0f3] p-5 text-sm text-[#52525b]">
-                      Sans traçabilité ni garantie
-                    </td>
-                    <td className="bg-[#c2410c] p-5">
-                      <Link
-                        href="/register"
-                        className="inline-flex h-12 w-full items-center justify-center rounded-[6px] bg-[#0a0a0a] px-5 text-base font-semibold text-white transition-[background-color,color,transform] duration-150 hover:bg-[#ffffff] hover:text-[#0a0a0a] active:scale-[0.98]"
-                      >
-                        Créer un compte
-                      </Link>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              ) : (
+                <p className="ofk-serif text-[40px] leading-[1.1] tracking-[-0.02em]">Tarif bientôt affiché</p>
+              )}
+              <dl className="mt-8 border-t border-[var(--line)]">
+                {pricingRows.map((row) => (
+                  <div key={row.label} className="flex items-baseline justify-between gap-6 border-b border-[var(--line)] py-4 text-sm sm:text-base">
+                    <dt className="text-[var(--body)]">{row.label}</dt>
+                    <dd className="text-right font-medium">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link href="/register" className="ofk-btn-primary mt-8 h-12 w-full">
+                Créer un compte
+              </Link>
+              <p className="mt-3 text-center text-sm text-[var(--muted)]">Sans carte bancaire. Sans engagement.</p>
             </RevealOnScroll>
           </div>
         </section>
 
-        {/* ── SECTION 4 : DÉVELOPPEURS (FIXED OUTPUT, LIVE CONTROLS) ── */}
-        <LiveApiSandbox />
-
-        {/* ── SECTION 5 : FAQ (BANDES PLEINE LARGEUR ALTERNÉES) ── */}
-        <section id="faq">
-          <div className="flex min-h-[30svh] items-end bg-[#c2410c] px-4 py-12 text-white sm:px-8">
-            <div className="mx-auto w-full max-w-6xl">
-              <RevealOnScroll index={0}>
-                <h2 className="text-[30px] leading-[0.98] text-white lg:text-[42px]">
-                  Questions fréquentes
-                </h2>
-              </RevealOnScroll>
-            </div>
+        {/* ── Développeurs ── */}
+        <section
+          id="developers"
+          data-onboarding-target="visitor-developers"
+          className="border-t border-[var(--line)] bg-[var(--bone)] px-5 py-24 sm:px-8 lg:py-32"
+        >
+          <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-12 lg:items-center">
+            <RevealOnScroll className="lg:col-span-5">
+              <p className="ofk-eyebrow">Développeurs</p>
+              <h2 className="ofk-h2 mt-4">Une API REST, branchée en un après-midi.</h2>
+              <p className="mt-5 leading-[1.6] text-[var(--body)]">
+                Créez des livraisons depuis votre boutique en ligne et recevez les remises par webhooks signés. Clés de test gratuites, requêtes idempotentes contre les doublons en réseau instable.
+              </p>
+              <ul className="mt-8 space-y-3 text-sm">
+                <li>
+                  <Link href="/api/reference" target="_blank" className="ofk-arrowlink">Documentation de l&apos;API</Link>
+                </li>
+                <li>
+                  <Link href="/dashboard/documentation" className="ofk-arrowlink">Guide de démarrage</Link>
+                </li>
+                <li>
+                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="ofk-arrowlink">Code source sur GitHub</a>
+                </li>
+              </ul>
+            </RevealOnScroll>
+            <RevealOnScroll index={1} className="min-w-0 lg:col-span-7">
+              <ApiSnippet />
+            </RevealOnScroll>
           </div>
+        </section>
 
-          {faqEntries.map((item, idx) => {
-            const bgClass = idx % 2 === 0 ? "bg-[#ffffff]" : "bg-[#eef0f3]";
-            return (
-              <div key={item.question} className={`${bgClass} px-4 py-12 sm:px-8 lg:py-14`}>
-                <RevealOnScroll
-                  index={idx}
-                  className="mx-auto grid max-w-6xl grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-10"
-                >
-                  <h3 className="text-[20px] leading-[1.3] text-[#0a0a0a] lg:col-span-5">
-                    {item.question}
-                  </h3>
-                  <p className="text-base leading-[1.55] text-[#52525b] lg:col-span-7">
-                    {item.answer}
-                  </p>
-                </RevealOnScroll>
+        {/* ── Questions fréquentes ── */}
+        <section id="faq" className="px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto grid max-w-5xl gap-12 lg:grid-cols-12">
+            <RevealOnScroll className="lg:col-span-4">
+              <p className="ofk-eyebrow">Questions</p>
+              <h2 className="ofk-h2 mt-4">Questions fréquentes</h2>
+            </RevealOnScroll>
+            <RevealOnScroll index={1} className="lg:col-span-8">
+              <div className="border-t border-[var(--line)]">
+                {faq.map((item) => (
+                  <details key={item.q} className="ofk-faq group border-b border-[var(--line)]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg text-[var(--ink)]">
+                      {item.q}
+                      <span aria-hidden="true" className="ofk-faq-icon" />
+                    </summary>
+                    <p className="max-w-[60ch] pb-6 leading-[1.6] text-[var(--body)]">{item.a}</p>
+                  </details>
+                ))}
               </div>
-            );
-          })}
+            </RevealOnScroll>
+          </div>
+        </section>
+
+        {/* ── Appel final ── */}
+        <section className="px-5 pb-24 sm:px-8 lg:pb-32">
+          <RevealOnScroll
+            className="mx-auto max-w-6xl rounded-[12px] border border-[var(--line)] bg-[var(--bone)] px-6 py-16 text-center sm:px-12 lg:py-24"
+          >
+            <div data-onboarding-target="visitor-final-cta">
+              <h2 className="ofk-serif mx-auto max-w-[18ch] text-[44px] leading-[1.05] tracking-[-0.03em] sm:text-[60px]">
+                Votre prochaine livraison, prouvée.
+              </h2>
+              <p className="mx-auto mt-5 max-w-[44ch] leading-[1.6] text-[var(--body)]">
+                Créez le compte de votre boutique, ajoutez vos livreurs et lancez votre première course aujourd&apos;hui.
+              </p>
+              <div className="mt-9 flex flex-wrap justify-center gap-3">
+                <Link href="/register" className="ofk-btn-primary h-12 px-6">Créer mon compte entreprise</Link>
+                <Link href="/login" className="ofk-btn-ghost h-12 px-5">J&apos;ai déjà un compte</Link>
+              </div>
+            </div>
+          </RevealOnScroll>
         </section>
       </main>
 
-      {/* ── FOOTER (INVERSÉ SOMBRE, COLONNES EN HAUT, WORDMARK PLEINE LARGEUR EN BAS) ── */}
-      <footer className="flex min-h-[82svh] flex-col justify-between bg-[#0a0a0a] px-4 pb-6 pt-16 text-white sm:px-8 lg:pt-24">
-        <div className="mx-auto w-full max-w-6xl">
-          <RevealOnScroll
-            index={0}
-            className="grid grid-cols-1 items-end gap-8 pb-16 lg:grid-cols-12"
-          >
-            <div className="lg:col-span-7" data-onboarding-target="visitor-final-cta">
-              <h2 className="text-[30px] leading-[1.02] text-white lg:text-[42px]">
-                Passez à la preuve QR.
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 lg:col-span-5 lg:justify-end">
-              <Link
-                href="/register"
-                className="inline-flex h-12 items-center justify-center rounded-[8px] bg-[#c2410c] px-7 text-base font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#ea580c] active:scale-[0.98]"
-              >
-                Créer mon compte entreprise
-              </Link>
-            </div>
-          </RevealOnScroll>
-
-          <div className="grid grid-cols-2 gap-8 text-base md:grid-cols-4">
-            <div>
-              <p className="font-semibold text-white">Ofika Delivery</p>
-              <ul className="mt-3 space-y-2 text-sm text-[#a1a1aa]">
-                <li>Abidjan, Côte d&apos;Ivoire</li>
-                <li>Preuve QR et GPS</li>
-                <li className="tabular-nums">{formattedPrice} F CFA / course réussie</li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="font-semibold text-white">Entreprise</p>
-              <ul className="mt-3 space-y-2 text-sm text-[#a1a1aa]">
-                <li>
-                  <Link href="/register" className="text-white hover:text-[#ea580c]">
-                    Créer un compte
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="hover:text-white">
-                    Connexion entreprise
-                  </Link>
-                </li>
-                <li>
-                  <a href="#pricing" className="hover:text-white">
-                    Tarifs transparents
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="font-semibold text-white">Terrain</p>
-              <ul className="mt-3 space-y-2 text-sm text-[#a1a1aa]">
-                <li>
-                  <Link href="/courier/login" className="hover:text-white">
-                    Espace livreur
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/courier/first-access" className="hover:text-white">
-                    Premier accès PIN
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin/login" className="hover:text-white">
-                    Back-office
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="font-semibold text-white">Développeurs</p>
-              <ul className="mt-3 space-y-2 text-sm text-[#a1a1aa]">
-                <li>
-                  <Link href="/api/reference" target="_blank" className="hover:text-white">
-                    Documentation Scalar
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/espace/documentation" className="hover:text-white">
-                    Guide 15 minutes
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/chepa-BuildSphere/liv.ofika"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white"
-                  >
-                    GitHub Open Source
-                  </a>
-                </li>
-              </ul>
-            </div>
+      {/* ── Pied de page ── */}
+      <footer className="border-t border-[var(--line)] px-5 py-16 sm:px-8">
+        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-12">
+          <div className="md:col-span-6">
+            <p className="ofk-serif text-[30px] leading-none tracking-[-0.02em]">
+              Ofika<span className="text-[var(--accent)]">.</span>
+            </p>
+            <p className="mt-4 max-w-[30ch] text-sm leading-[1.6] text-[var(--muted)]">
+              Gestion des livraisons avec preuve de remise. Abidjan, Côte d&apos;Ivoire.
+            </p>
           </div>
+          <FooterColumn
+            title="Entreprise"
+            links={[
+              { href: "/register", label: "Créer un compte" },
+              { href: "/login", label: "Connexion" },
+              { href: "#pricing", label: "Tarifs" },
+            ]}
+          />
+          <FooterColumn
+            title="Terrain"
+            links={[
+              { href: "/courier/login", label: "Espace livreur" },
+              { href: "/courier/first-access", label: "Premier accès" },
+              { href: "/admin/login", label: "Back-office" },
+            ]}
+          />
+          <FooterColumn
+            title="Développeurs"
+            links={[
+              { href: "/api/reference", label: "Documentation API" },
+              { href: "/dashboard/documentation", label: "Guide de démarrage" },
+              { href: GITHUB_URL, label: "GitHub", external: true },
+            ]}
+          />
         </div>
-
-        <div className="mx-auto mt-16 w-full max-w-6xl">
-          <svg
-            viewBox="0 0 1200 175"
-            aria-label="Ofika Delivery"
-            role="img"
-            className="w-full"
-          >
-            <text
-              x="0"
-              y="142"
-              fontFamily="'Young Serif', Georgia, 'Times New Roman', serif"
-              fontSize="148"
-              letterSpacing="-4"
-              fill="#ffffff"
-            >
-              Ofika{" "}
-              <tspan fill="#ea580c">Delivery</tspan>
-            </text>
-          </svg>
-          <p className="mt-2 text-sm text-[#a1a1aa]">
-            Ofika Delivery. Plateforme logistique B2B sécurisée à Abidjan. Photographies éditoriales locales du projet.
-          </p>
+        <div className="mx-auto mt-14 flex max-w-6xl flex-wrap justify-between gap-4 border-t border-[var(--line)] pt-6 text-sm text-[var(--muted)]">
+          <span className="flex flex-wrap gap-x-5 gap-y-2">
+            <span>Ofika Delivery · Abidjan</span>
+            <Link href="/terms" className="ofk-navlink">Conditions d&apos;utilisation</Link>
+            <Link href="/privacy" className="ofk-navlink">Confidentialité</Link>
+          </span>
+          {price && <span className="ofk-mono text-[12px] tabular-nums">{price} F CFA / livraison réussie</span>}
         </div>
       </footer>
+    </div>
+  );
+}
+
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: { href: string; label: string; external?: boolean }[];
+}) {
+  return (
+    <div className="md:col-span-2">
+      <p className="text-sm font-medium text-[var(--ink)]">{title}</p>
+      <ul className="mt-4 space-y-2.5 text-sm">
+        {links.map((link) => (
+          <li key={link.href}>
+            {link.external ? (
+              <a href={link.href} target="_blank" rel="noopener noreferrer" className="ofk-navlink">
+                {link.label}
+              </a>
+            ) : (
+              <Link href={link.href} className="ofk-navlink">
+                {link.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -85,6 +85,7 @@ type ActionResources = {
   // Actions MVP 1
   "cash.reconcile": CompanyRef;
   "cash.viewHandovers": CompanyRef;
+  "reports.view": CompanyRef;
   "dispute.manage": DeliveryRef;
   "delivery.comment": DeliveryRef;
 };
@@ -176,8 +177,9 @@ const ADMIN_MANAGER_RETURNS: readonly UserRole[] = ["COMPANY_ADMIN", "MANAGER", 
 
 const MATRIX: { [A in Action]: Rule<ActionResources[A]> } = {
   "company.createOrSuspend": platformOnly,
-  // ¹ L'admin plateforme crée seulement le premier admin (createCompanyWithAdmin), il ne gère pas l'équipe.
-  "company.manageUsers": userWith(ADMIN),
+  // ¹ Le super admin (admin plateforme) gère l'équipe de toute entreprise depuis le back-office,
+  //   l'admin entreprise celle de sa seule entreprise (décision du 29/11/2026).
+  "company.manageUsers": anyOf(platformOnly, userWith(ADMIN)),
   "couriers.manage": userWith(ADMIN_MANAGER),
   "apiKeys.manage": userWith(ADMIN),
   "webhooks.configure": userWith(ADMIN),
@@ -244,6 +246,7 @@ const MATRIX: { [A in Action]: Rule<ActionResources[A]> } = {
   // MVP 1 : Rapprochement de caisse réservé Admin et Gestionnaire
   "cash.reconcile": userWith(ADMIN_MANAGER),
   "cash.viewHandovers": anyOf(platformSupport, userWith(ADMIN_MANAGER)),
+  "reports.view": anyOf(platformSupport, userWith(ADMIN_MANAGER)),
   // MVP 1 : Gestion des litiges (Admin & Gestionnaire)
   "dispute.manage": userWith(ADMIN_MANAGER),
   // MVP 1 : Commentaires sur livraison (Admin, Gestionnaire et livreur affecté)

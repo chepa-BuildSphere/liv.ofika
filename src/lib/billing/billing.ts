@@ -14,7 +14,6 @@ import type { AdminIdentity } from "@/lib/auth/platform-admin";
 import { tenantScope } from "@/lib/tenant/scope";
 import {
   BILLING_SETTING_LABEL,
-  DEFAULT_PRICE_PER_DELIVERY,
   formatBillingPeriod,
   formatBillingSettingValue,
   STATEMENT_STATUS_LABEL,
@@ -23,7 +22,6 @@ import {
 
 export {
   BILLING_SETTING_LABEL,
-  DEFAULT_PRICE_PER_DELIVERY,
   formatBillingPeriod,
   formatBillingSettingValue,
   STATEMENT_STATUS_LABEL,
@@ -295,33 +293,16 @@ export async function setCompanyDeliveryPrice(
  * Lit le tarif unitaire par livraison de la plateforme en base de données
  * (affiché sur la page d'accueil, l'inscription et appliqué aux nouvelles entreprises).
  */
-export async function getPlatformPricePerDelivery(db: Executor): Promise<number> {
-  try {
-    const [setting] = await db
-      .select({ value: platformSettings.value })
-      .from(platformSettings)
-      .where(eq(platformSettings.key, PLATFORM_PRICE_KEY))
-      .limit(1);
-
-    if (setting) {
-      const parsed = validatePricePerDelivery(setting.value);
-      if (parsed.ok) return parsed.price;
-    }
-
-    const [latestCompany] = await db
-      .select({ pricePerDelivery: companies.pricePerDelivery })
-      .from(companies)
-      .orderBy(desc(companies.updatedAt))
-      .limit(1);
-
-    if (latestCompany && Number.isSafeInteger(latestCompany.pricePerDelivery) && latestCompany.pricePerDelivery >= 0) {
-      return latestCompany.pricePerDelivery;
-    }
-  } catch {
-    // Repli sécurisé si la table n'est pas encore accessible lors d'un build hors-ligne
-  }
-
-  return DEFAULT_PRICE_PER_DELIVERY;
+export async function getPlatformPricePerDelivery(db: Executor): Promise<number | null> {
+  // Source unique : la table platform_settings. Aucun prix de secours écrit dans le code.
+  const [setting] = await db
+    .select({ value: platformSettings.value })
+    .from(platformSettings)
+    .where(eq(platformSettings.key, PLATFORM_PRICE_KEY))
+    .limit(1);
+  if (!setting) return null;
+  const parsed = validatePricePerDelivery(setting.value);
+  return parsed.ok ? parsed.price : null;
 }
 
 /**
@@ -780,7 +761,7 @@ export async function markMonthlyStatementPaid(
   });
 }
 
-/** Liste tous les relevés mensuels de la plateforme (/admin/facturation). */
+/** Liste tous les relevés mensuels de la plateforme (/admin/billing). */
 export async function listAllMonthlyStatements(
   db: Executor,
   admin: AdminIdentity,

@@ -1,7 +1,8 @@
-import { and, asc, eq } from "drizzle-orm";
-import { companies, companyCouriers, couriers } from "@/db/schema";
+import { and, asc, eq, isNull, ne } from "drizzle-orm";
+import { companies, companyCouriers, couriers, sessions } from "@/db/schema";
 import { logEvent, type Executor } from "@/lib/audit";
-import { computeDeviceFingerprint, hashSecret, verifySecret } from "@/lib/security";
+import { checkPin, type PinProblem } from "@/lib/couriers/first-access";
+import { computeDeviceFingerprint, hashSecret, hashToken, verifySecret } from "@/lib/security";
 import { normalizePhone } from "@/lib/validation";
 import { createSession, findValidSession, revokeSession, type SessionMeta } from "./sessions";
 
@@ -130,4 +131,86 @@ export async function logoutCourier(db: Executor, token: string | undefined | nu
   if (courier) {
     await logEvent(db, { eventType: "COURIER_LOGOUT", actorType: "COURIER", actorId: courier.id, ip: meta.ip, userAgent: meta.userAgent });
   }
+}
+
+// ─── Changement du PIN par le livreur connecté ────────────────────────────────
+
+export type ChangePinResult =
+  | { ok: true; revokedSessions: number }
+  | { ok: false; problem: "WRONG_CURRENT" | "LOCKED" | "SAME" | PinProblem; lockedUntil?: Date };
+
+/**
+ * Le livreur connecté remplace son PIN. Il doit donner son PIN actuel : les erreurs
+ * comptent dans le même blocage que la connexion (5 essais, puis 15 min). Le nouveau
+ * PIN suit les mêmes règles qu'au premier accès. Les autres appareils sont déconnectés,
+ * la session en cours (`currentToken`) est conservée.
+ */
+export async function changeCourierPin(
+  db: Executor,
+  courierId: string,
+  input: { currentPin: string; newPin: string; newPinConfirmation: string },
+  currentToken: string | null | undefined,
+  meta: SessionMeta = {},
+): Promise<ChangePinResult> {
+  return db.transaction(async (tx): Promise<ChangePinResult> => {
+    const [courier] = await tx.select().from(couriers).where(eq(couriers.id, courierId)).limit(1).for("update");
+    if (!courier?.isActive || !courier.pinHash) return { ok: false, problem: "WRONG_CURRENT" };
+
+    const now = new Date();
+    if (courier.pinLockedUntil && courier.pinLockedUntil > now) {
+      return { ok: false, problem: "LOCKED", lockedUntil: courier.pinLockedUntil };
+    }
+
+    const currentOk = /^\d{6}$/.test(input.currentPin) && (await verifySecret(input.currentPin, courier.pinHash));
+    if (!currentOk) {
+      const failures = courier.pinFailedAttempts + 1;
+      const lock = failures >= PIN_MAX_FAILURES;
+      const lockedUntil = new Date(now.getTime() + PIN_LOCK_MS);
+      await tx
+        .update(couriers)
+        .set(lock ? { pinFailedAttempts: 0, pinLockedUntil: lockedUntil } : { pinFailedAttempts: failures })
+        .where(eq(couriers.id, courier.id));
+      await logEvent(tx, {
+        eventType: lock ? "COURIER_PIN_LOCKED" : "COURIER_PIN_CHANGE_FAILED",
+        actorType: "COURIER",
+        actorId: courier.id,
+        payload: { failures },
+        ip: meta.ip,
+        userAgent: meta.userAgent,
+      });
+      return lock ? { ok: false, problem: "LOCKED", lockedUntil } : { ok: false, problem: "WRONG_CURRENT" };
+    }
+
+    const pinProblem = checkPin(input.newPin, input.newPinConfirmation);
+    if (pinProblem) return { ok: false, problem: pinProblem };
+    if (input.newPin === input.currentPin) return { ok: false, problem: "SAME" };
+
+    await tx
+      .update(couriers)
+      .set({ pinHash: await hashSecret(input.newPin), pinSetAt: now, pinFailedAttempts: 0, pinLockedUntil: null })
+      .where(eq(couriers.id, courier.id));
+
+    // Déconnecte les autres appareils (un PIN changé doit couper un éventuel accès volé).
+    const others = await tx
+      .update(sessions)
+      .set({ revokedAt: now })
+      .where(
+        and(
+          eq(sessions.courierId, courier.id),
+          isNull(sessions.revokedAt),
+          ...(currentToken ? [ne(sessions.tokenHash, hashToken(currentToken))] : []),
+        ),
+      )
+      .returning({ id: sessions.id });
+
+    await logEvent(tx, {
+      eventType: "COURIER_PIN_CHANGED",
+      actorType: "COURIER",
+      actorId: courier.id,
+      payload: { revokedSessions: others.length },
+      ip: meta.ip,
+      userAgent: meta.userAgent,
+    });
+    return { ok: true, revokedSessions: others.length };
+  });
 }

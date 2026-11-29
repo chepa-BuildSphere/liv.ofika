@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { ActivationLinkBox } from "@/components/activation-link-box";
 import { createCompanyAction, type CreateCompanyState } from "../actions";
 
-export function CreateCompanyForm({ defaultPrice = 10 }: { defaultPrice?: number }) {
+export function CreateCompanyForm({ defaultPrice }: { defaultPrice: number | null }) {
   const [state, action, pending] = useActionState<CreateCompanyState, FormData>(createCompanyAction, {
     status: "idle",
   });
@@ -54,7 +54,9 @@ export function CreateCompanyForm({ defaultPrice = 10 }: { defaultPrice?: number
       </fieldset>
 
       <p className="text-sm text-ink-muted">
-        Facturation par défaut : activée, {defaultPrice.toLocaleString("fr-FR")} F CFA par livraison. Modifiable plus tard.
+        {defaultPrice === null
+          ? "Tarif plateforme non défini : renseignez-le dans Facturation avant de créer une entreprise."
+          : `Facturation par défaut : activée, ${defaultPrice.toLocaleString("fr-FR")} F CFA par livraison. Modifiable plus tard.`}
       </p>
 
       <button

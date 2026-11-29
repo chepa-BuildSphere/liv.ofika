@@ -107,6 +107,7 @@ export const webhookDeliveryStatusEnum = pgEnum("webhook_delivery_status", [
 // Alertes de sécurité
 export const securityAlertTypeEnum = pgEnum("security_alert_type", [
   "SUSPICIOUS_DEVICE_REUSE", // Un même appareil « client » sur plusieurs livraisons du même livreur
+  "GPS_DISTANCE_MISMATCH", // Client (scan) et livreur (validation) trop éloignés au moment de la remise
 ]);
 
 // Réglages de facturation dont on garde l'historique

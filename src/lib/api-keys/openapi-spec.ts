@@ -2,7 +2,7 @@ import { API_ERROR_CODES, WEBHOOK_PAYLOAD_EXAMPLE, WEBHOOK_VERIFY_NODE_SNIPPET }
 
 /**
  * Spécification OpenAPI 3.1.0 complète de l'API publique Ofika Delivery (/v1/*).
- * Alimente la documentation interactive Scalar (/api/reference et /espace/documentation).
+ * Alimente la documentation interactive Scalar (/api/reference et /dashboard/documentation).
  */
 export const OFIKA_OPENAPI_SPEC = {
   openapi: "3.1.0",
@@ -13,7 +13,7 @@ export const OFIKA_OPENAPI_SPEC = {
     description: [
       "Bienvenue dans la référence interactive **Scalar** de l'API **Ofika Delivery (v1)**.",
       "",
-      "### Authentification (`Bearer Token`)",
+      "### Authentification par clé API",
       "Toutes les requêtes vers `/v1/*` doivent inclure l'en-tête HTTP :",
       "```http",
       "Authorization: Bearer <votre_cle_api>",
@@ -21,11 +21,11 @@ export const OFIKA_OPENAPI_SPEC = {
       "- **Clé Test (`ofk_test_…`)** : Crée et manipule uniquement des livraisons en mode Test (`is_test: true`, `livemode: false`). Ces livraisons ne sont **jamais facturées**, n'apparaissent pas chez les livreurs réels et peuvent être pilotées via `POST /v1/test/deliveries/{id}/simulate`.",
       "- **Clé Production (`ofk_live_…`)** : Crée des livraisons réelles (`is_test: false`, `livemode: true`) visibles par votre flotte de livreurs.",
       "",
-      "### Idempotence (`Idempotency-Key`)",
+      "### Idempotence et doublons",
       "Tous les endpoints `POST` acceptent l'en-tête optionnel `Idempotency-Key` (ex: `order-1042-create`). En cas de coupure réseau, renvoyer la même requête avec la même clé retourne la réponse initiale sans créer de doublon.",
       "",
       "### Webhooks temps réel & Signature HMAC-SHA256",
-      "Ofika envoie des requêtes `POST` signées vers vos endpoints configurés dans `/espace/webhooks` avec l'en-tête `X-Ofika-Signature: t=<timestamp>,v1=<hmac_sha256>`.",
+      "Ofika envoie des requêtes `POST` signées vers vos endpoints configurés dans `/dashboard/webhooks` avec l'en-tête `X-Ofika-Signature: t=<timestamp>,v1=<hmac_sha256>`.",
       "```ts",
       WEBHOOK_VERIFY_NODE_SNIPPET,
       "```",
@@ -627,7 +627,7 @@ export const OFIKA_OPENAPI_SPEC = {
         type: "http",
         scheme: "bearer",
         bearerFormat: "ofk_test_... | ofk_live_...",
-        description: "Clé API Ofika générée depuis `/espace/cles-api` (`ofk_test_…` ou `ofk_live_…`).",
+        description: "Clé API Ofika générée depuis `/dashboard/api-keys` (`ofk_test_…` ou `ofk_live_…`).",
       },
     },
     parameters: {

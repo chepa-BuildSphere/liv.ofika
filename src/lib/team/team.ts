@@ -1,18 +1,20 @@
-import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import { companies, sessions, userAccessTokens, userRoles, users } from "@/db/schema";
 import { logEvent, type Executor } from "@/lib/audit";
-import { issueActivationToken } from "@/lib/auth/activation";
+import { issueActivationToken, type IssuedBy } from "@/lib/auth/activation";
 import type { CompanyUserIdentity, UserRole } from "@/lib/auth/company-user";
-import { can, userActor } from "@/lib/auth/permissions";
-import { normalizeEmail } from "@/lib/auth/platform-admin";
+import { can, platformAdminActor, userActor, type Actor } from "@/lib/auth/permissions";
+import { normalizeEmail, type AdminIdentity } from "@/lib/auth/platform-admin";
+import { COURIER_PHONE_MESSAGE, isCourierPhone } from "@/lib/auth/role-separation";
 import { tenantScope } from "@/lib/tenant/scope";
 import { EMAIL_RE, PHONE_HINT, PHONE_RE } from "@/lib/validation";
 
-// Gestion de l'équipe d'une entreprise par son admin (mvp.md §4.2 :
-// « Gérer les utilisateurs de l'entreprise » = admin entreprise uniquement).
-// Chaque fonction revérifie : l'acteur est admin, la cible est de SA entreprise.
-// Une cible d'une autre entreprise est traitée comme introuvable (on ne
-// révèle pas qu'elle existe).
+// Gestion de l'équipe d'une entreprise (mvp.md §4.2, « Gérer les utilisateurs de l'entreprise ») :
+//   - par l'admin de l'entreprise, pour SA seule entreprise ;
+//   - par l'admin plateforme (super admin), pour n'importe quelle entreprise, depuis le back-office.
+// Règles communes : rôles cumulables (admin, gestionnaire, responsable retours) ; au moins un admin
+// actif par entreprise ; on ne modifie pas son propre accès ; un livreur ne reçoit jamais de rôle.
+// Une cible d'une autre entreprise est traitée comme introuvable (on ne révèle pas qu'elle existe).
 
 export const ROLES: readonly UserRole[] = ["COMPANY_ADMIN", "MANAGER", "RETURNS_OFFICER"];
 
@@ -29,10 +31,41 @@ export class TeamError extends Error {
   }
 }
 
+/** Qui gère l'équipe : un utilisateur de l'entreprise, ou le super admin pour une entreprise donnée. */
+export type TeamManager = CompanyUserIdentity | { kind: "platformAdmin"; admin: AdminIdentity; companyId: string };
+
+type Ctx = {
+  companyId: string;
+  actor: Actor;
+  audit: { actorType: "USER" | "PLATFORM_ADMIN"; actorId: string };
+  issuedBy: IssuedBy;
+  /** Utilisateur qui agit (pour la règle « pas sur soi-même ») ; null pour le super admin. */
+  selfUserId: string | null;
+};
+
+function context(m: TeamManager): Ctx {
+  if ("kind" in m) {
+    return {
+      companyId: m.companyId,
+      actor: platformAdminActor(m.admin),
+      audit: { actorType: "PLATFORM_ADMIN", actorId: m.admin.id },
+      issuedBy: { platformAdminId: m.admin.id },
+      selfUserId: null,
+    };
+  }
+  return {
+    companyId: m.companyId,
+    actor: userActor(m),
+    audit: { actorType: "USER", actorId: m.id },
+    issuedBy: { userId: m.id },
+    selfUserId: m.id,
+  };
+}
+
 /** Droit vérifié par la garde unique (permissions.ts, ligne « Gérer les utilisateurs »). */
-function assertAdmin(actor: CompanyUserIdentity) {
-  if (!can(userActor(actor), "company.manageUsers", { companyId: actor.companyId }).allowed) {
-    throw new TeamError("FORBIDDEN", "Réservé à l'admin de l'entreprise.");
+function assertCanManage(ctx: Ctx) {
+  if (!can(ctx.actor, "company.manageUsers", { companyId: ctx.companyId }).allowed) {
+    throw new TeamError("FORBIDDEN", "Réservé à l'admin de l'entreprise ou à l'admin plateforme.");
   }
 }
 
@@ -40,12 +73,12 @@ function cleanRoles(input: string[]): UserRole[] {
   return [...new Set(input)].filter((r): r is UserRole => (ROLES as string[]).includes(r));
 }
 
-/** La cible, si elle appartient à l'entreprise de l'acteur ; sinon NOT_FOUND. */
-async function loadTarget(db: Executor, actor: CompanyUserIdentity, userId: string) {
+/** La cible, si elle appartient à l'entreprise gérée ; sinon NOT_FOUND. */
+async function loadTarget(db: Executor, companyId: string, userId: string) {
   const [target] = await db
-    .select({ id: users.id, name: users.name, isActive: users.isActive, activatedAt: users.activatedAt })
+    .select({ id: users.id, name: users.name, phone: users.phone, isActive: users.isActive, activatedAt: users.activatedAt })
     .from(users)
-    .where(tenantScope(db, actor.companyId).filter(users, eq(users.id, userId)))
+    .where(tenantScope(db, companyId).filter(users, eq(users.id, userId)))
     .limit(1)
     .for("update");
   if (!target) throw new TeamError("NOT_FOUND", "Utilisateur introuvable.");
@@ -55,19 +88,25 @@ async function loadTarget(db: Executor, actor: CompanyUserIdentity, userId: stri
 /**
  * Verrouille l'entreprise jusqu'à la fin de la transaction : deux admins qui se
  * retirent leur rôle en même temps passent l'un après l'autre, et le second
- * voit que le premier n'est plus admin (jamais zéro admin).
+ * voit que le premier n'est plus admin (jamais zéro admin). Vérifie aussi qu'elle existe.
  */
 async function lockCompany(db: Executor, companyId: string) {
-  await db.select({ id: companies.id }).from(companies).where(eq(companies.id, companyId)).for("update");
+  const [c] = await db.select({ id: companies.id }).from(companies).where(eq(companies.id, companyId)).for("update");
+  if (!c) throw new TeamError("NOT_FOUND", "Entreprise introuvable.");
 }
 
-/** Nombre d'admins actifs de l'entreprise, hors `excludeUserId`. */
+/**
+ * Nombre d'admins actifs ET activés de l'entreprise, hors `excludeUserId`. Un admin invité
+ * qui n'a pas encore choisi son mot de passe ne compte pas : il n'a peut-être jamais reçu son lien.
+ */
 async function otherActiveAdmins(db: Executor, companyId: string, excludeUserId: string) {
   const rows = await db
     .select({ id: users.id })
     .from(users)
     .innerJoin(userRoles, and(eq(userRoles.userId, users.id), eq(userRoles.role, "COMPANY_ADMIN")))
-    .where(tenantScope(db, companyId).filter(users, eq(users.isActive, true), ne(users.id, excludeUserId)));
+    .where(
+      tenantScope(db, companyId).filter(users, eq(users.isActive, true), isNotNull(users.activatedAt), ne(users.id, excludeUserId)),
+    );
   return rows.length;
 }
 
@@ -85,12 +124,13 @@ export type TeamMember = {
   pendingLinkExpiresAt: Date | null;
 };
 
-export async function listTeam(db: Executor, actor: CompanyUserIdentity): Promise<TeamMember[]> {
-  assertAdmin(actor);
+export async function listTeam(db: Executor, manager: TeamManager): Promise<TeamMember[]> {
+  const ctx = context(manager);
+  assertCanManage(ctx);
   const members = await db
     .select({ id: users.id, name: users.name, email: users.email, phone: users.phone, isActive: users.isActive, activatedAt: users.activatedAt })
     .from(users)
-    .where(tenantScope(db, actor.companyId).filter(users))
+    .where(tenantScope(db, ctx.companyId).filter(users))
     .orderBy(users.createdAt);
   if (members.length === 0) return [];
 
@@ -125,8 +165,9 @@ export async function listTeam(db: Executor, actor: CompanyUserIdentity): Promis
 
 export type InviteInput = { name: string; email: string; phone?: string; roles: string[] };
 
-export async function inviteUser(db: Executor, actor: CompanyUserIdentity, input: InviteInput) {
-  assertAdmin(actor);
+export async function inviteUser(db: Executor, manager: TeamManager, input: InviteInput) {
+  const ctx = context(manager);
+  assertCanManage(ctx);
 
   const fields: NonNullable<TeamError["fields"]> = {};
   const name = input.name.trim();
@@ -140,21 +181,24 @@ export async function inviteUser(db: Executor, actor: CompanyUserIdentity, input
   if (Object.keys(fields).length) throw new TeamError("INVALID", "Formulaire incomplet.", fields);
 
   return db.transaction(async (tx) => {
+    await lockCompany(tx, ctx.companyId);
+    if (await isCourierPhone(tx, phone)) {
+      throw new TeamError("INVALID", COURIER_PHONE_MESSAGE, { phone: COURIER_PHONE_MESSAGE });
+    }
     // tenant-guard: global — l'e-mail est l'identifiant de connexion, unique sur
     // toute la plateforme ; on lit seulement « existe ou non », jamais la ligne.
     const [taken] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     if (taken) throw new TeamError("INVALID", "Cet e-mail est déjà utilisé.", { email: "Cet e-mail est déjà utilisé par un autre compte." });
 
-    const [created] = await tenantScope(tx, actor.companyId).insert(users, { name, email, phone });
+    const [created] = await tenantScope(tx, ctx.companyId).insert(users, { name, email, phone });
     const user = { id: created.id, name: created.name, email: created.email, phone: created.phone };
     await tx.insert(userRoles).values(roles.map((role) => ({ userId: user.id, role })));
 
-    const { token, expiresAt } = await issueActivationToken(tx, user.id, { userId: actor.id });
+    const { token, expiresAt } = await issueActivationToken(tx, user.id, ctx.issuedBy);
     await logEvent(tx, {
-      companyId: actor.companyId,
+      companyId: ctx.companyId,
       eventType: "USER_INVITED",
-      actorType: "USER",
-      actorId: actor.id,
+      ...ctx.audit,
       payload: { userId: user.id, email, roles },
     });
     return { user, token, expiresAt };
@@ -163,28 +207,30 @@ export async function inviteUser(db: Executor, actor: CompanyUserIdentity, input
 
 // ─── Rôles ────────────────────────────────────────────────────────────────────
 
-export async function updateUserRoles(db: Executor, actor: CompanyUserIdentity, userId: string, rolesInput: string[]) {
-  assertAdmin(actor);
+export async function updateUserRoles(db: Executor, manager: TeamManager, userId: string, rolesInput: string[]) {
+  const ctx = context(manager);
+  assertCanManage(ctx);
   const roles = cleanRoles(rolesInput);
   if (roles.length === 0) throw new TeamError("INVALID", "Choisissez au moins un rôle.");
 
   return db.transaction(async (tx) => {
-    await lockCompany(tx, actor.companyId);
-    const target = await loadTarget(tx, actor, userId);
-    const before =(await tx.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, target.id))).map((r) => r.role);
+    await lockCompany(tx, ctx.companyId);
+    const target = await loadTarget(tx, ctx.companyId, userId);
+    if (await isCourierPhone(tx, target.phone)) throw new TeamError("INVALID", COURIER_PHONE_MESSAGE);
+    const before = (await tx.select({ role: userRoles.role }).from(userRoles).where(eq(userRoles.userId, target.id))).map((r) => r.role);
 
+    // Un admin peut passer la main (quitter le rôle) tant qu'un autre admin actif reste en place.
     const losesAdmin = before.includes("COMPANY_ADMIN") && !roles.includes("COMPANY_ADMIN");
-    if (losesAdmin && target.isActive && (await otherActiveAdmins(tx, actor.companyId, target.id)) === 0) {
+    if (losesAdmin && target.isActive && (await otherActiveAdmins(tx, ctx.companyId, target.id)) === 0) {
       throw new TeamError("LAST_ADMIN", "L'entreprise doit garder au moins un admin actif.");
     }
 
     await tx.delete(userRoles).where(eq(userRoles.userId, target.id));
     await tx.insert(userRoles).values(roles.map((role) => ({ userId: target.id, role })));
     await logEvent(tx, {
-      companyId: actor.companyId,
+      companyId: ctx.companyId,
       eventType: "USER_ROLES_CHANGED",
-      actorType: "USER",
-      actorId: actor.id,
+      ...ctx.audit,
       payload: { userId: target.id, before, after: roles },
     });
     return roles;
@@ -193,23 +239,24 @@ export async function updateUserRoles(db: Executor, actor: CompanyUserIdentity, 
 
 // ─── Activation / désactivation du compte ─────────────────────────────────────
 
-export async function setUserActive(db: Executor, actor: CompanyUserIdentity, userId: string, active: boolean) {
-  assertAdmin(actor);
-  if (userId === actor.id) throw new TeamError("SELF", "Vous ne pouvez pas modifier votre propre accès.");
+export async function setUserActive(db: Executor, manager: TeamManager, userId: string, active: boolean) {
+  const ctx = context(manager);
+  assertCanManage(ctx);
+  if (userId === ctx.selfUserId) throw new TeamError("SELF", "Vous ne pouvez pas modifier votre propre accès.");
 
   return db.transaction(async (tx) => {
-    await lockCompany(tx, actor.companyId);
-    const target = await loadTarget(tx, actor, userId);
+    await lockCompany(tx, ctx.companyId);
+    const target = await loadTarget(tx, ctx.companyId, userId);
     if (target.isActive === active) return;
 
     if (!active) {
       const isAdmin = (await tx.select().from(userRoles).where(and(eq(userRoles.userId, target.id), eq(userRoles.role, "COMPANY_ADMIN")))).length > 0;
-      if (isAdmin && (await otherActiveAdmins(tx, actor.companyId, target.id)) === 0) {
+      if (isAdmin && (await otherActiveAdmins(tx, ctx.companyId, target.id)) === 0) {
         throw new TeamError("LAST_ADMIN", "L'entreprise doit garder au moins un admin actif.");
       }
     }
 
-    await tenantScope(tx, actor.companyId).update(users, { isActive: active }, eq(users.id, target.id));
+    await tenantScope(tx, ctx.companyId).update(users, { isActive: active }, eq(users.id, target.id));
     if (!active) {
       // Coupe tout de suite ses sessions et ses liens d'activation en cours
       const now = new Date();
@@ -220,10 +267,9 @@ export async function setUserActive(db: Executor, actor: CompanyUserIdentity, us
         .where(and(eq(userAccessTokens.userId, target.id), isNull(userAccessTokens.usedAt), isNull(userAccessTokens.revokedAt)));
     }
     await logEvent(tx, {
-      companyId: actor.companyId,
+      companyId: ctx.companyId,
       eventType: active ? "USER_REACTIVATED" : "USER_DEACTIVATED",
-      actorType: "USER",
-      actorId: actor.id,
+      ...ctx.audit,
       payload: { userId: target.id },
     });
   });
@@ -231,19 +277,19 @@ export async function setUserActive(db: Executor, actor: CompanyUserIdentity, us
 
 // ─── Nouveau lien d'activation ────────────────────────────────────────────────
 
-export async function regenerateTeamLink(db: Executor, actor: CompanyUserIdentity, userId: string) {
-  assertAdmin(actor);
+export async function regenerateTeamLink(db: Executor, manager: TeamManager, userId: string) {
+  const ctx = context(manager);
+  assertCanManage(ctx);
   return db.transaction(async (tx) => {
-    const target = await loadTarget(tx, actor, userId);
+    const target = await loadTarget(tx, ctx.companyId, userId);
     if (target.activatedAt) throw new TeamError("ALREADY_ACTIVE", "Ce compte est déjà activé.");
     if (!target.isActive) throw new TeamError("INVALID", "Réactivez d'abord ce compte.");
 
-    const issued = await issueActivationToken(tx, target.id, { userId: actor.id });
+    const issued = await issueActivationToken(tx, target.id, ctx.issuedBy);
     await logEvent(tx, {
-      companyId: actor.companyId,
+      companyId: ctx.companyId,
       eventType: "ACTIVATION_LINK_REGENERATED",
-      actorType: "USER",
-      actorId: actor.id,
+      ...ctx.audit,
       payload: { userId: target.id },
     });
     return { ...issued, name: target.name };

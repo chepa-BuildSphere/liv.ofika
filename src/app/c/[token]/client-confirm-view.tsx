@@ -35,6 +35,27 @@ function readClientGps(): Promise<{ lat: number; lng: number; accuracy: number }
   });
 }
 
+/** Temps restant pour dicter le code (le QR et son code expirent 3 min après la génération). */
+function CodeCountdown({ expiresAt }: { expiresAt: Date | string }) {
+  const end = new Date(expiresAt).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const left = Math.max(0, Math.ceil((end - now) / 1000));
+  if (left === 0) {
+    return <p className="mt-3 text-xs font-medium text-danger">Temps écoulé : demandez au livreur d&apos;afficher un nouveau QR.</p>;
+  }
+  const mm = String(Math.floor(left / 60)).padStart(2, "0");
+  const ss = String(left % 60).padStart(2, "0");
+  return (
+    <p className="mt-3 font-mono text-xs tabular-nums text-ink-muted" aria-live="off">
+      Valable encore {mm}:{ss}
+    </p>
+  );
+}
+
 function DeliverySummaryCard({ delivery }: { delivery: PublicDeliverySummary }) {
   return (
     <section aria-label="Détails du colis" className="card p-5 text-sm">
@@ -211,8 +232,10 @@ export function ClientConfirmView({
           >
             {scanResult.handoverCode}
           </p>
-          <p className="mt-3 text-xs text-ink-muted">
-            Dictez ces 4 chiffres à voix haute au livreur. Cette page se mettra à jour automatiquement après validation.
+          <CodeCountdown expiresAt={scanResult.expiresAt} />
+          <p className="mt-2 text-xs text-ink-muted">
+            Dictez ces 4 chiffres à voix haute au livreur. Ne les envoyez à personne d&apos;autre. Cette page se mettra à
+            jour automatiquement après validation.
           </p>
         </div>
         <DeliverySummaryCard delivery={scanResult.delivery} />

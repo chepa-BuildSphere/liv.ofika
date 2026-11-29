@@ -4,6 +4,7 @@ import { logEvent, type Executor } from "@/lib/audit";
 import { issueActivationToken } from "@/lib/auth/activation";
 import { normalizeEmail } from "@/lib/auth/platform-admin";
 import { getPlatformPricePerDelivery } from "@/lib/billing/billing";
+import { COURIER_PHONE_MESSAGE, isCourierPhone } from "@/lib/auth/role-separation";
 import { EMAIL_RE, PHONE_RE } from "@/lib/validation";
 
 // Création d'une entreprise et de son premier admin, par l'admin plateforme
@@ -82,9 +83,11 @@ export async function createCompanyWithAdmin(
   return db.transaction(async (tx) => {
     const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
     if (existing) return { ok: false, errors: { adminEmail: "Cet e-mail est déjà utilisé par un autre compte." } };
+    if (await isCourierPhone(tx, input.adminPhone)) return { ok: false, errors: { adminPhone: COURIER_PHONE_MESSAGE } };
 
     const name = input.companyName.trim();
     const defaultPrice = await getPlatformPricePerDelivery(tx);
+    if (defaultPrice === null) return { ok: false, errors: { companyName: "Le tarif de la plateforme n'est pas encore défini. L'admin plateforme doit le renseigner avant toute création d'entreprise." } };
     const [company] = await tx
       .insert(companies)
       .values({

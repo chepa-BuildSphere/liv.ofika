@@ -261,7 +261,7 @@ export function buildEspaceTourSteps(permissions: EspacePermissionsFlags): TourS
         "Rattachez vos coursiers par téléphone et générez leur code de premier accès à 6 chiffres pour qu'ils se connectent depuis Chrome.",
       placement: "right",
       actionLabel: "Ouvrir Flotte Livreurs",
-      actionHref: "/espace/livreurs",
+      actionHref: "/dashboard/couriers",
     });
   }
 
@@ -275,7 +275,7 @@ export function buildEspaceTourSteps(permissions: EspacePermissionsFlags): TourS
         "Créez une livraison à l'unité ou importez un fichier CSV, affectez un livreur et téléchargez le bordereau PDF avec QR code.",
       placement: "right",
       actionLabel: "Ouvrir Livraisons",
-      actionHref: "/espace/livraisons",
+      actionHref: "/dashboard/deliveries",
     });
   }
 
@@ -289,7 +289,7 @@ export function buildEspaceTourSteps(permissions: EspacePermissionsFlags): TourS
         "Le soir au dépôt, scannez les colis non livrés ici pour libérer le livreur de sa responsabilité et remettre votre stock à jour.",
       placement: "right",
       actionLabel: "Ouvrir Retours dépôt",
-      actionHref: "/espace/retours",
+      actionHref: "/dashboard/returns",
     });
   }
 
@@ -302,7 +302,7 @@ export function buildEspaceTourSteps(permissions: EspacePermissionsFlags): TourS
       "Si vous avez une boutique en ligne ou un logiciel, générez ici vos clés de test et de production ainsi que vos webhooks signés.",
     placement: "right",
     actionLabel: "Voir Clés API",
-    actionHref: "/espace/cles-api",
+    actionHref: "/dashboard/api-keys",
   });
 
   if (permissions.canDeliveries) {

@@ -7,7 +7,7 @@ import { setPlatformPriceAction, type BillingMutationState } from "./companies/a
 export function PlatformPriceCard({
   currentPrice,
 }: {
-  currentPrice: number;
+  currentPrice: number | null;
 }) {
   const [state, action, pending] = useActionState<BillingMutationState, FormData>(
     setPlatformPriceAction,
@@ -32,7 +32,7 @@ export function PlatformPriceCard({
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full border border-[#15803D]/20 bg-[#F0FDF4] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#15803D]">
                 <CheckCircleIcon className="h-3 w-3" />
-                <span>Actif : {currentPrice.toLocaleString("fr-FR")} F CFA / course</span>
+                <span>{currentPrice === null ? "Non défini : à renseigner" : `Actif : ${currentPrice.toLocaleString("fr-FR")} F CFA / course`}</span>
               </span>
             </div>
             <p className="mt-1 text-xs text-[#787774]">
@@ -42,7 +42,7 @@ export function PlatformPriceCard({
         </div>
 
         <form
-          key={currentPrice}
+          key={currentPrice ?? "unset"}
           action={action}
           className="flex flex-col sm:items-end gap-2.5 shrink-0"
         >
@@ -55,7 +55,7 @@ export function PlatformPriceCard({
                 max={100000}
                 step={1}
                 required
-                defaultValue={currentPrice}
+                defaultValue={currentPrice ?? undefined}
                 aria-label="Prix par livraison en F CFA (Page d'accueil)"
                 className="h-9 w-36 rounded-lg border border-[#EAEAEA] bg-[#FBFBFA] pl-3 pr-14 font-mono text-xs font-bold text-[#111111] focus:border-[#C2410C] focus:bg-white focus:outline-none"
               />

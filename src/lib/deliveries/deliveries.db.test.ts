@@ -2393,3 +2393,86 @@ describe("bilan par livreur (5.6)", () => {
     });
   });
 });
+
+describe("vérification du colis renforcée : premier téléphone verrouillé et contrôle GPS (2026-11-29)", () => {
+  const masterKey = Buffer.alloc(32, 29);
+
+  async function arrivedWithQr(tx: Executor, suffix: string) {
+    const { a } = await twoCompanies(tx);
+    const c = await addCourier(tx, a, { name: "Livreur Verif", phone: `+225 07 9${suffix} 11 22 33`, employmentType: "EMPLOYEE" });
+    const courier: CourierIdentity = {
+      id: c.courierId,
+      name: c.name,
+      phone: c.phone,
+      deviceFingerprint: "fp-livreur",
+      companies: [{ id: a.companyId, name: a.companyName }],
+    };
+    const d = await createDelivery(tx, a, { reference: `CMD-VERIF-${suffix}`, recipientName: "Awa", recipientPhone: "07 81 22 33 44", address: "Cocody" });
+    await assignCourier(tx, a, d.id, c.courierId);
+    await confirmCourierPickup(tx, courier, [d.id]);
+    await declareCourierArrived(tx, courier, d.id, { lat: 5.3498, lng: -3.9874, accuracy: 10 });
+    const qr = await issueDeliveryQrToken(tx, courier, d.id);
+    return { a, courier, d, qr };
+  }
+
+  it("page rechargée sur le même téléphone : même code ; autre téléphone : refusé sans toucher au code ni au GPS", async () => {
+    await inRolledBackTx(async (tx) => {
+      const { courier, d, qr } = await arrivedWithQr(tx, "1");
+      const clientGps = { lat: 5.3501, lng: -3.9871, accuracy: 15 };
+      const first = await scanDeliveryQrToken(tx, qr.token, { deviceFingerprint: "fp-client-A", gps: clientGps }, masterKey);
+      if (!first.ok || first.state !== "CODE_ISSUED") throw new Error("CODE_ISSUED attendu");
+
+      const reload = await scanDeliveryQrToken(tx, qr.token, { deviceFingerprint: "fp-client-A", gps: clientGps }, masterKey);
+      expect(reload).toMatchObject({ ok: true, state: "CODE_ISSUED", handoverCode: first.handoverCode });
+
+      const intruder = await scanDeliveryQrToken(
+        tx,
+        qr.token,
+        { deviceFingerprint: "fp-client-B", gps: { lat: 5.39, lng: -4.03, accuracy: 20 } },
+        masterKey,
+      );
+      expect(intruder).toMatchObject({ ok: false, code: "ALREADY_SCANNED" });
+
+      const [row] = await tx.select().from(qrTokens).where(eq(qrTokens.id, qr.qrTokenId));
+      expect(row.clientDeviceFingerprint).toBe("fp-client-A");
+      expect(row.clientLat).toBe(5.3501);
+      const [ev] = await tx
+        .select()
+        .from(auditEvents)
+        .where(and(eq(auditEvents.deliveryId, d.id), eq(auditEvents.eventType, "QR_RESCAN_REJECTED")));
+      expect(ev).toBeDefined();
+
+      // Le code du vrai client reste valable
+      const ok = await verifyDeliveryHandoverCode(tx, courier, { deliveryId: d.id, code: first.handoverCode, gps: { lat: 5.3498, lng: -3.9874, accuracy: 10 } }, masterKey);
+      expect(ok).toMatchObject({ ok: true, gpsDistanceMismatch: false });
+      if (!ok.ok) return;
+      expect(ok.gpsDistanceM).toBeLessThan(60);
+      expect((await verifyAuditChain(tx)).ok).toBe(true);
+    });
+  });
+
+  it("client à 5 km du livreur : livraison validée mais alerte GPS_DISTANCE_MISMATCH", async () => {
+    await inRolledBackTx(async (tx) => {
+      const { a, courier, d, qr } = await arrivedWithQr(tx, "2");
+      const scan = await scanDeliveryQrToken(tx, qr.token, { deviceFingerprint: "fp-loin", gps: { lat: 5.39, lng: -4.03, accuracy: 20 } }, masterKey);
+      if (!scan.ok || scan.state !== "CODE_ISSUED") throw new Error("CODE_ISSUED attendu");
+      const res = await verifyDeliveryHandoverCode(tx, courier, { deliveryId: d.id, code: scan.handoverCode, gps: { lat: 5.3498, lng: -3.9874, accuracy: 10 } }, masterKey);
+      expect(res).toMatchObject({ ok: true, gpsDistanceMismatch: true });
+
+      const alerts = await tenantScope(tx, a.companyId).selectAll(securityAlerts, eq(securityAlerts.deliveryId, d.id));
+      expect(alerts.map((x) => x.type)).toEqual(["GPS_DISTANCE_MISMATCH"]);
+      expect((alerts[0].details as { distanceM: number }).distanceM).toBeGreaterThan(5_000);
+    });
+  });
+
+  it("sans GPS client : pas d'alerte, distance inconnue", async () => {
+    await inRolledBackTx(async (tx) => {
+      const { a, courier, d, qr } = await arrivedWithQr(tx, "3");
+      const scan = await scanDeliveryQrToken(tx, qr.token, { deviceFingerprint: "fp-sans-gps", gps: null }, masterKey);
+      if (!scan.ok || scan.state !== "CODE_ISSUED") throw new Error("CODE_ISSUED attendu");
+      const res = await verifyDeliveryHandoverCode(tx, courier, { deliveryId: d.id, code: scan.handoverCode, gps: { lat: 5.3498, lng: -3.9874 } }, masterKey);
+      expect(res).toMatchObject({ ok: true, gpsDistanceM: null, gpsDistanceMismatch: false });
+      expect(await tenantScope(tx, a.companyId).selectAll(securityAlerts, eq(securityAlerts.deliveryId, d.id))).toHaveLength(0);
+    });
+  });
+});

@@ -15,18 +15,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async rewrites() {
-    return [
-      { source: "/register", destination: "/inscription" },
-      { source: "/login", destination: "/connexion" },
-      { source: "/courier", destination: "/livreur" },
-      { source: "/courier/login", destination: "/livreur/connexion" },
-      { source: "/courier/first-access", destination: "/livreur/premier-acces" },
-      { source: "/dashboard", destination: "/espace" },
-      { source: "/dashboard/:path*", destination: "/espace/:path*" },
-      { source: "/activate/:token", destination: "/activer/:token" },
-    ];
-  },
   async headers() {
     return [
       {
@@ -40,13 +28,39 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Toutes les adresses sont en anglais. Les anciennes adresses françaises
+  // redirigent définitivement vers les nouvelles (liens déjà envoyés, favoris).
   async redirects() {
+    const dashboard: [string, string][] = [
+      ["livraisons", "deliveries"],
+      ["livreurs", "couriers"],
+      ["retours", "returns"],
+      ["equipe", "team"],
+      ["facturation", "billing"],
+      ["encaissements", "collections"],
+      ["litiges", "disputes"],
+      ["cles-api", "api-keys"],
+      ["parametres", "settings"],
+    ];
     return [
       { source: "/inscription", destination: "/register", permanent: true },
       { source: "/connexion", destination: "/login", permanent: true },
+      { source: "/activer/:token", destination: "/activate/:token", permanent: true },
       { source: "/livreur", destination: "/courier", permanent: true },
       { source: "/livreur/connexion", destination: "/courier/login", permanent: true },
       { source: "/livreur/premier-acces", destination: "/courier/first-access", permanent: true },
+      { source: "/livreur/pin", destination: "/courier/pin", permanent: true },
+      { source: "/admin/facturation", destination: "/admin/billing", permanent: true },
+      { source: "/conditions", destination: "/terms", permanent: true },
+      { source: "/confidentialite", destination: "/privacy", permanent: true },
+      { source: "/espace/livraisons/:id/bordereau.pdf", destination: "/dashboard/deliveries/:id/label.pdf", permanent: true },
+      { source: "/espace/livraisons/:id/preuve.pdf", destination: "/dashboard/deliveries/:id/proof.pdf", permanent: true },
+      { source: "/dashboard/livraisons/:id/bordereau.pdf", destination: "/dashboard/deliveries/:id/label.pdf", permanent: true },
+      { source: "/dashboard/livraisons/:id/preuve.pdf", destination: "/dashboard/deliveries/:id/proof.pdf", permanent: true },
+      ...dashboard.flatMap(([fr, en]) => [
+        { source: `/espace/${fr}/:path*`, destination: `/dashboard/${en}/:path*`, permanent: true },
+        { source: `/dashboard/${fr}/:path*`, destination: `/dashboard/${en}/:path*`, permanent: true },
+      ]),
       { source: "/espace", destination: "/dashboard", permanent: true },
       { source: "/espace/:path*", destination: "/dashboard/:path*", permanent: true },
     ];

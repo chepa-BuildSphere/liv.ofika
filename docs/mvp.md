@@ -90,7 +90,7 @@ Photo et signature à la livraison, niveaux de preuve avancés, encaissements, m
 | Action | Admin plateforme | Admin entreprise | Gestionnaire | Resp. retours | Livreur | Clé API |
 |---|---|---|---|---|---|---|
 | Créer / suspendre une entreprise | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Gérer les utilisateurs de l'entreprise | ❌ ¹ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Gérer les utilisateurs de l'entreprise (inviter, rôles, désactiver) | ✅ ¹ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Créer un livreur / le rattacher à son entreprise / le détacher | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Créer / révoquer des clés API | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Configurer les webhooks | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ |
@@ -118,13 +118,18 @@ Photo et signature à la livraison, niveaux de preuve avancés, encaissements, m
 | Consulter le journal d'audit | 👁 ² | 👁 | 👁 | 👁 retours | 🔸 ses actions | 👁 via l'API |
 | Modifier / supprimer le journal d'audit | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Générer un bordereau PDF | ❌ | ✅ | ✅ | ❌ | 🔸 ses colis | ✅ |
+| Rapprochement et remise de caisse (MVP 1) | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Consulter les remises d'espèces (MVP 1) | 👁 ² | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Gérer les litiges (MVP 1) | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Commenter une livraison (MVP 1) | ❌ | ✅ | ✅ | ❌ | 🔸 ses colis | ❌ |
+| Consulter les rapports d'activité (jour, semaine, mois, trimestre, plage) | 👁 ² | ✅ | ✅ | ❌ | ❌ | ❌ |
 
-¹ L'admin plateforme crée seulement le premier admin de l'entreprise.
+¹ Le super admin (admin plateforme) gère l'équipe de n'importe quelle entreprise depuis le back-office ; l'admin entreprise gère celle de sa seule entreprise. Chaque changement est journalisé avec son auteur. Une entreprise garde toujours au moins un admin actif.
 ² Uniquement pour le support. Chaque consultation est journalisée **[Validé]**.
 ³ Le livreur affiche le QR mais ne connaît pas le jeton : celui-ci est généré et vérifié par le serveur, qui n'en stocke qu'une empreinte (hash). Le code de remise et l'OTP ne s'affichent que sur le téléphone du destinataire. Le livreur ne les connaît que si le client les lui dicte.
 ⁴ Avec un motif obligatoire. Interdit sur un colis qu'il a livré lui-même (règle 6). Non disponible via l'API.
 
-> Un même utilisateur peut cumuler plusieurs rôles, par exemple Gestionnaire et Responsable retours. La règle 6 s'applique quand même.
+> Un même utilisateur peut cumuler plusieurs rôles, par exemple Gestionnaire et Responsable retours. **Un livreur ne peut jamais avoir de rôle dans une entreprise, et un membre d'équipe ne peut pas devenir livreur** (contrôle sur le numéro de téléphone, décision du 29/11/2026). Un compte d'entreprise ne peut jamais devenir admin plateforme (comptes séparés). La règle 6 reste active en défense pour d'éventuels comptes anciens.
 
 ---
 

@@ -2,7 +2,7 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { db, pool } from "@/db";
-import { auditEvents, companyCouriers, courierAccessCodes, couriers } from "@/db/schema";
+import { auditEvents, companyCouriers, courierAccessCodes, couriers, users } from "@/db/schema";
 import type { Executor } from "@/lib/audit";
 import { activateAccount } from "@/lib/auth/activation";
 import { loginCompanyUser, type CompanyUserIdentity } from "@/lib/auth/company-user";
@@ -243,15 +243,22 @@ describe("livreurs (base réelle)", () => {
     });
   });
 
-  it("règle 6 : un utilisateur d'entreprise qui a aussi un compte livreur reçoit son courierId à la connexion", async () => {
+  it("règle 6 : un ancien compte à la fois membre et livreur reçoit son courierId, et reste bridé sur ses colis", async () => {
     await inRolledBackTx(async (tx) => {
       const { a } = await twoCompanies(tx);
       const sharedPhone = phone();
       const { courierId } = await addCourier(tx, a, { name: "Yao", phone: sharedPhone, employmentType: "EMPLOYEE" });
 
-      // Utilisateur avec le même numéro (écrit avec espaces) + rôles cumulatifs admin + resp. retours
+      // Depuis le 29/11/2026, impossible de donner un rôle d'entreprise au numéro d'un livreur…
       const spaced = `+225 ${sharedPhone.replace(/(\d{2})(?=\d)/g, "$1 ")}`;
-      const dualUser = await member(tx, a, ["COMPANY_ADMIN", "RETURNS_OFFICER"], spaced);
+      await expect(member(tx, a, ["MANAGER"], spaced)).rejects.toThrow(/compte livreur/);
+
+      // … mais un compte ANCIEN dans cette situation reste protégé par la règle 6 (défense en profondeur).
+      const legacy = await member(tx, a, ["COMPANY_ADMIN", "RETURNS_OFFICER"]);
+      await tenantScope(tx, a.companyId).update(users, { phone: spaced }, eq(users.id, legacy.id));
+      const relog = await loginCompanyUser(tx, legacy.email, PASSWORD);
+      if (!relog.ok) throw new Error("login");
+      const dualUser = relog.user;
       expect(dualUser.courierId).toBe(courierId);
 
       // Règle 6 : interdit de forcer Livré ou réceptionner un retour sur ses propres colis

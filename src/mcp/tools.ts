@@ -12,7 +12,6 @@ import {
   handleV1SimulateDelivery,
 } from "@/lib/api-keys/v1-handlers";
 import { getPlatformPricePerDelivery } from "@/lib/billing/billing";
-import { DEFAULT_PRICE_PER_DELIVERY } from "@/lib/billing/billing-labels";
 
 export const OFIKA_MCP_TOOLS: McpToolDefinition[] = [
   {
@@ -260,12 +259,7 @@ export async function executeMcpTool(
   try {
     switch (toolName) {
       case "ofika_get_platform_pricing": {
-        let price = DEFAULT_PRICE_PER_DELIVERY;
-        try {
-          price = await getPlatformPricePerDelivery(db);
-        } catch {
-          price = DEFAULT_PRICE_PER_DELIVERY;
-        }
+        const price = await getPlatformPricePerDelivery(db);
         return {
           content: [
             {

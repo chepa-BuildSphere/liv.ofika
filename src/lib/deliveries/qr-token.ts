@@ -1,17 +1,31 @@
+import { createHmac } from "node:crypto";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { companies, deliveries, deliveryAttempts, qrTokens, securityAlerts } from "@/db/schema";
 import { logEvent, type Executor } from "@/lib/audit";
 import type { CourierIdentity } from "@/lib/auth/courier";
 import { can, courierActor } from "@/lib/auth/permissions";
 import { renderQrSvg } from "@/lib/qr/qr-matrix";
-import { hashCode, hashToken, randomDigits, randomToken, verifyCode } from "@/lib/security";
+import { deriveKey, hashCode, hashToken, randomToken, verifyCode } from "@/lib/security";
 import { tenantScope } from "@/lib/tenant/scope";
 import { DeliveryError, normalizeGpsCoords, UUID_RE, type GpsCoordsInput } from "./errors";
 import { changeDeliveryStatus } from "./status";
+import { compareHandoverPositions } from "./geo";
 import { getProofModeRequirements, validateProofRequirements } from "@/lib/mvp1";
 
 export const QR_TOKEN_TTL_MS = 3 * 60 * 1000; // 3 minutes (mvp.md §8.2)
 export const MAX_HANDOVER_ATTEMPTS = 3;
+
+/**
+ * Code de remise à 4 chiffres, dérivé du QR et de l'heure du premier scan avec une clé
+ * secrète du serveur. Le serveur peut donc le réafficher au MÊME téléphone (page rechargée)
+ * sans le stocker en clair ; seule son empreinte HMAC est en base.
+ */
+export function deriveHandoverCode(qrTokenId: string, scannedAt: Date, masterKey: Buffer): string {
+  const mac = createHmac("sha256", deriveKey(masterKey, "handover-code"))
+    .update(`${qrTokenId}|${scannedAt.toISOString()}`, "utf8")
+    .digest();
+  return String(mac.readUInt32BE(0) % 10_000).padStart(4, "0");
+}
 
 export function buildClientConfirmUrl(appUrl: string, token: string): string {
   return `${appUrl.replace(/\/+$/, "")}/c/${token}`;
@@ -69,7 +83,7 @@ export type ScanQrResult =
     }
   | {
       ok: false;
-      code: "NOT_FOUND" | "REVOKED" | "LOCKED" | "EXPIRED" | "INVALID_STATUS" | "SAME_DEVICE";
+      code: "NOT_FOUND" | "REVOKED" | "LOCKED" | "EXPIRED" | "INVALID_STATUS" | "SAME_DEVICE" | "ALREADY_SCANNED";
       message: string;
       delivery?: PublicDeliverySummary;
     };
@@ -80,6 +94,9 @@ export type VerifyHandoverResult =
       delivery: typeof deliveries.$inferSelect;
       billedPrice: number;
       suspiciousDeviceReuse: boolean;
+      /** Écart client / livreur à la remise (null si un GPS manque). */
+      gpsDistanceM: number | null;
+      gpsDistanceMismatch: boolean;
     }
   | {
       ok: false;
@@ -472,7 +489,52 @@ export async function scanDeliveryQrToken(
       };
     }
 
-    const handoverCode = randomDigits(4);
+    // Déjà scanné : seul le PREMIER téléphone garde la main. Un autre appareil (photo du QR
+    // envoyée ailleurs, second téléphone) ne peut plus remplacer le code ni la preuve GPS.
+    if (qr.scannedAt && qr.handoverCodeHash) {
+      const sameClientDevice = Boolean(
+        scanMeta.deviceFingerprint &&
+          qr.clientDeviceFingerprint &&
+          scanMeta.deviceFingerprint === qr.clientDeviceFingerprint,
+      );
+      if (sameClientDevice) {
+        const sameCode = deriveHandoverCode(qr.id, qr.scannedAt, masterKey);
+        if (verifyCode(sameCode, qr.id, qr.handoverCodeHash, masterKey)) {
+          // Page rechargée : on réaffiche le même code, rien n'est modifié.
+          return { ok: true, state: "CODE_ISSUED", handoverCode: sameCode, expiresAt: qr.expiresAt, delivery };
+        }
+        // QR scanné avant ce mécanisme (code aléatoire) : on émet un nouveau code ci-dessous.
+      } else {
+        await logEvent(tx, {
+          companyId: row.companyId,
+          deliveryId: row.id,
+          eventType: "QR_RESCAN_REJECTED",
+          actorType: "RECIPIENT",
+          actorId: null,
+          fromStatus: row.status,
+          toStatus: row.status,
+          lat: coords.lat,
+          lng: coords.lng,
+          accuracy: coords.accuracy,
+          ip: scanMeta.ip ?? null,
+          userAgent: scanMeta.userAgent ?? null,
+          payload: {
+            qrTokenId: qr.id,
+            otherDeviceFingerprint: scanMeta.deviceFingerprint ?? null,
+            firstScanAt: qr.scannedAt.toISOString(),
+          },
+        });
+        return {
+          ok: false,
+          code: "ALREADY_SCANNED",
+          message:
+            "Ce QR code a déjà été scanné par un autre téléphone. Si vous êtes le destinataire, demandez au livreur d'afficher un nouveau QR.",
+          delivery,
+        };
+      }
+    }
+
+    const handoverCode = deriveHandoverCode(qr.id, now, masterKey);
     const handoverCodeHash = hashCode(handoverCode, qr.id, masterKey);
 
     await tx
@@ -730,6 +792,12 @@ export async function verifyDeliveryHandoverCode(
 
     const req = getProofModeRequirements(delivery.proofMode);
 
+    // Le client (scan) et le livreur (saisie) doivent être côte à côte.
+    const gps = compareHandoverPositions(
+      { lat: qr.clientLat, lng: qr.clientLng, accuracy: qr.clientAccuracy },
+      { lat: coords.lat, lng: coords.lng, accuracy: coords.accuracy },
+    );
+
     const updated = await changeDeliveryStatus(tx, {
       companyId: delivery.companyId,
       deliveryId: delivery.id,
@@ -746,6 +814,7 @@ export async function verifyDeliveryHandoverCode(
           qrTokenId: qr.id,
           attemptNumber: delivery.currentAttempt,
           gpsMissing: coords.gpsMissing,
+          clientCourierDistanceM: gps?.distanceM ?? null,
           hasPhoto: Boolean(input.photoUrl),
           hasSignature: Boolean(input.signatureUrl),
         },
@@ -802,11 +871,39 @@ export async function verifyDeliveryHandoverCode(
       }
     }
 
+    if (gps?.mismatch) {
+      const details = {
+        distanceM: gps.distanceM,
+        toleranceM: gps.toleranceM,
+        client: { lat: qr.clientLat, lng: qr.clientLng, accuracy: qr.clientAccuracy },
+        courier: { lat: coords.lat, lng: coords.lng, accuracy: coords.accuracy },
+        deliveryIds: [delivery.id],
+      };
+      await tenantScope(tx, delivery.companyId).insert(securityAlerts, {
+        courierId: courier.id,
+        deliveryId: delivery.id,
+        type: "GPS_DISTANCE_MISMATCH",
+        details,
+      });
+      await logEvent(tx, {
+        companyId: delivery.companyId,
+        deliveryId: delivery.id,
+        eventType: "GPS_DISTANCE_MISMATCH",
+        actorType: "SYSTEM",
+        actorId: null,
+        fromStatus: updated.status,
+        toStatus: updated.status,
+        payload: { courierId: courier.id, ...details },
+      });
+    }
+
     return {
       ok: true,
       delivery: updated,
       billedPrice: updated.billedPrice ?? 0,
       suspiciousDeviceReuse,
+      gpsDistanceM: gps?.distanceM ?? null,
+      gpsDistanceMismatch: gps?.mismatch ?? false,
     };
   });
 }

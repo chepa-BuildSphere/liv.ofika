@@ -1,33 +1,21 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { db } from "@/db";
-import { companies, userAccessTokens, userRoles, users } from "@/db/schema";
+import { companies } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import { getAdminCompanyBillingOverview } from "@/lib/billing/billing";
 import { getRequestMeta } from "@/lib/request-meta";
 import { logSupportView } from "@/lib/support/support-view";
-import {
-  ChevronRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  ShieldCheckIcon,
-  UsersIcon,
-} from "@/components/icons";
+import { ChevronRightIcon, ShieldCheckIcon } from "@/components/icons";
 import { BillingSection } from "./billing-section";
-import { RegenerateLink } from "./regenerate-link";
+import { AdminTeamSection } from "./team-section";
 
 export const metadata: Metadata = { title: "Fiche Entreprise — Super Admin Ofika" };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const ROLE_LABEL: Record<string, string> = {
-  COMPANY_ADMIN: "Admin Entreprise",
-  MANAGER: "Gestionnaire",
-  RETURNS_OFFICER: "Resp. Retours",
-};
 
 export default function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -64,37 +52,6 @@ async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
 
   const billingOverview = await getAdminCompanyBillingOverview(db, admin, company.id);
 
-  const members = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      email: users.email,
-      phone: users.phone,
-      activatedAt: users.activatedAt,
-      isActive: users.isActive,
-    })
-    .from(users)
-    .where(eq(users.companyId, company.id))
-    .orderBy(users.createdAt);
-
-  const ids = members.map((m) => m.id);
-  const [roles, tokens] = ids.length
-    ? await Promise.all([
-        db.select().from(userRoles).where(inArray(userRoles.userId, ids)),
-        db
-          .select({
-            userId: userAccessTokens.userId,
-            expiresAt: userAccessTokens.expiresAt,
-            usedAt: userAccessTokens.usedAt,
-            revokedAt: userAccessTokens.revokedAt,
-          })
-          .from(userAccessTokens)
-          .where(and(inArray(userAccessTokens.userId, ids), eq(userAccessTokens.purpose, "ACTIVATION")))
-          .orderBy(desc(userAccessTokens.createdAt)),
-      ])
-    : [[], []];
-
-  const now = new Date();
   const initial = company.name.slice(0, 1).toUpperCase();
 
   return (
@@ -193,84 +150,8 @@ async function CompanyDetail({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
 
-      {/* ── SECTION UTILISATEURS & ADMINS ──────────────────────────────── */}
-      <section aria-label="Membres et administrateurs" className="rounded-xl border border-[#EAEAEA] bg-white shadow-xs overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#EAEAEA] bg-[#FBFBFA] px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <UsersIcon className="h-4 w-4 text-[#111111]" />
-            <h2 className="text-sm font-bold text-[#111111]">Utilisateurs de l&apos;Entreprise</h2>
-            <span className="rounded-full bg-[#111111] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-              {members.length}
-            </span>
-          </div>
-          <span className="text-xs text-[#787774]">
-            Admins, Gestionnaires et Responsables des retours
-          </span>
-        </div>
-
-        <ul className="divide-y divide-[#EAEAEA]">
-          {members.map((m) => {
-            const latest = tokens.find((t) => t.userId === m.id);
-            const linkValid = latest && !latest.usedAt && !latest.revokedAt && latest.expiresAt > now;
-
-            return (
-              <li
-                key={m.id}
-                className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between transition-colors hover:bg-[#FBFBFA]"
-              >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-sm text-[#111111]">{m.name}</span>
-                    {roles
-                      .filter((r) => r.userId === m.id)
-                      .map((r) => (
-                        <span
-                          key={r.role}
-                          className="rounded-full bg-[#F7F6F3] border border-[#EAEAEA] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#555]"
-                        >
-                          {ROLE_LABEL[r.role] ?? r.role}
-                        </span>
-                      ))}
-                  </div>
-
-                  <p className="font-mono text-xs text-[#787774]">
-                    {m.email}
-                    {m.phone && ` · ${m.phone}`}
-                  </p>
-
-                  <div className="pt-1">
-                    {m.activatedAt ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[#15803D]">
-                        <CheckCircleIcon className="h-3.5 w-3.5" />
-                        <span>Compte activé le {m.activatedAt.toLocaleDateString("fr-FR")}</span>
-                      </span>
-                    ) : linkValid ? (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[#B45309]">
-                        <ClockIcon className="h-3.5 w-3.5" />
-                        <span>
-                          En attente : lien valable jusqu&apos;au{" "}
-                          {latest.expiresAt.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-[#DC2626]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#DC2626]" />
-                        <span>Lien d&apos;activation expiré : régénérez un lien ci-contre</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {!m.activatedAt && m.isActive && (
-                  <div className="sm:max-w-sm shrink-0">
-                    <RegenerateLink userId={m.id} userName={m.name} userPhone={m.phone} />
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {/* ── ÉQUIPE ET RÔLES (gestion par le super admin) ─────────────── */}
+      <AdminTeamSection admin={admin} companyId={company.id} />
 
       {/* ── SECTION FACTURATION À L'USAGE DE L'ENTREPRISE ──────────────── */}
       <BillingSection overview={billingOverview} />

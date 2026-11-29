@@ -11,9 +11,6 @@ export const BILLING_SETTING_LABEL = {
   PRICE_PER_DELIVERY: "Prix par livraison",
 } as const;
 
-/** Tarif unitaire par défaut appliqué aux nouvelles entreprises (en F CFA par livraison livrée). */
-export const DEFAULT_PRICE_PER_DELIVERY = 10;
-
 export function formatBillingSettingValue(setting: "BILLING_ENABLED" | "PRICE_PER_DELIVERY", value: string): string {
   if (setting === "BILLING_ENABLED") {
     return value === "true" ? "Facturation ON" : "Période gratuite (OFF)";

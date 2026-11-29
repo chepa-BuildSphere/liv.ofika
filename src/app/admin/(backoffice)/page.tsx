@@ -191,7 +191,7 @@ async function AdminDashboard() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold tracking-tight text-[#111111] tabular-nums">
-              {platformPrice.toLocaleString("fr-FR")} F
+              {platformPrice === null ? "—" : `${platformPrice.toLocaleString("fr-FR")} F`}
             </span>
             <span className="text-xs text-[#787774]">CFA / course</span>
           </div>

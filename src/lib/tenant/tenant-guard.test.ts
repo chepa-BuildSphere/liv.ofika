@@ -19,6 +19,8 @@ const ALLOWED: Record<string, string> = {
   "lib/audit/index.ts": "la chaîne d'audit est unique pour toute la plateforme (vérification d'intégrité)",
   "lib/auth/company-user.ts": "connexion : l'e-mail est cherché dans toutes les entreprises, puis la session par identifiant",
   "lib/auth/activation.ts": "lien d'activation : l'utilisateur est retrouvé par son jeton, avant toute connexion",
+  "lib/auth/password-reset.ts":
+    "mot de passe oublié : l'utilisateur est retrouvé par son e-mail ou par le jeton du lien, avant toute connexion",
   "lib/companies/create-company.ts": "l'admin plateforme crée l'entreprise et son premier admin",
   "lib/companies/register-company.ts": "auto-inscription publique : création autonome d'une entreprise et de son premier admin",
   "app/admin/": "back-office plateforme : lecture support, journalisée (tâche 1.7)",

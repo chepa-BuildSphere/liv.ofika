@@ -11,7 +11,7 @@ import { ACTIONS, assertCan, can, Forbidden, type Action, type Actor, type Audit
 type Cell = "✅" | "👁" | "🔸" | "❌";
 const MATRIX: [Action, string, [Cell, Cell, Cell, Cell, Cell, Cell]][] = [
   ["company.createOrSuspend", "Créer / suspendre une entreprise", ["✅", "❌", "❌", "❌", "❌", "❌"]],
-  ["company.manageUsers", "Gérer les utilisateurs de l'entreprise", ["❌", "✅", "❌", "❌", "❌", "❌"]],
+  ["company.manageUsers", "Gérer les utilisateurs de l'entreprise", ["✅", "✅", "❌", "❌", "❌", "❌"]],
   ["couriers.manage", "Créer / rattacher / détacher un livreur", ["❌", "✅", "✅", "❌", "❌", "❌"]],
   ["apiKeys.manage", "Créer / révoquer des clés API", ["❌", "✅", "❌", "❌", "❌", "❌"]],
   ["webhooks.configure", "Configurer les webhooks", ["❌", "✅", "❌", "❌", "❌", "❌"]],
@@ -41,6 +41,7 @@ const MATRIX: [Action, string, [Cell, Cell, Cell, Cell, Cell, Cell]][] = [
   ["delivery.generatePdf", "Générer un bordereau PDF", ["❌", "✅", "✅", "❌", "🔸", "✅"]],
   ["cash.reconcile", "Rapprochement et remise de caisse", ["❌", "✅", "✅", "❌", "❌", "❌"]],
   ["cash.viewHandovers", "Consulter les remises d'espèces", ["👁", "✅", "✅", "❌", "❌", "❌"]],
+  ["reports.view", "Consulter les rapports d'activité (jour, semaine, mois…)", ["👁", "✅", "✅", "❌", "❌", "❌"]],
   ["dispute.manage", "Gérer les litiges", ["❌", "✅", "✅", "❌", "❌", "❌"]],
   ["delivery.comment", "Commenter une livraison", ["❌", "✅", "✅", "❌", "🔸", "❌"]],
 ];

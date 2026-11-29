@@ -33,9 +33,9 @@ export async function getCurrentUser(): Promise<CompanyUserIdentity | null> {
   return getCompanyUserBySession(db, await readUserToken());
 }
 
-/** Utilisateur connecté, sinon redirection vers /connexion. */
+/** Utilisateur connecté, sinon redirection vers /login. */
 export async function requireUser(): Promise<CompanyUserIdentity> {
   const user = await getCurrentUser();
-  if (!user) redirect("/connexion");
+  if (!user) redirect("/login");
   return user;
 }

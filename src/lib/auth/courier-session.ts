@@ -35,6 +35,6 @@ export async function getCurrentCourier(): Promise<CourierIdentity | null> {
 
 export async function requireCourier(): Promise<CourierIdentity> {
   const courier = await getCurrentCourier();
-  if (!courier) redirect("/livreur/connexion");
+  if (!courier) redirect("/courier/login");
   return courier;
 }

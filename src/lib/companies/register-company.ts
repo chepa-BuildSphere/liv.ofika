@@ -5,6 +5,7 @@ import { USER_SESSION_TTL_MS } from "@/lib/auth/company-user";
 import { normalizeEmail } from "@/lib/auth/platform-admin";
 import { createSession, type SessionMeta } from "@/lib/auth/sessions";
 import { getPlatformPricePerDelivery } from "@/lib/billing/billing";
+import { COURIER_PHONE_MESSAGE, isCourierPhone } from "@/lib/auth/role-separation";
 import { hashSecret } from "@/lib/security";
 import { EMAIL_RE, PHONE_RE } from "@/lib/validation";
 
@@ -121,9 +122,19 @@ export async function registerCompanyWithAdmin(
       };
     }
 
+    if (await isCourierPhone(tx, input.adminPhone)) {
+      return { ok: false, errors: { adminPhone: COURIER_PHONE_MESSAGE } };
+    }
+
     const cName = input.companyName.trim();
     const slug = await uniqueSlug(tx, slugify(cName));
     const defaultPrice = await getPlatformPricePerDelivery(tx);
+    if (defaultPrice === null) {
+      return {
+        ok: false,
+        errors: { companyName: "Les inscriptions sont momentanément indisponibles (tarif non défini). Réessayez plus tard." },
+      };
+    }
 
     // tenant-guard: création d'entreprise autonome avec le tarif plateforme en vigueur en base
     const [company] = await tx

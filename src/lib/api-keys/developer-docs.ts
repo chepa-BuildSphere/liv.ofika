@@ -24,7 +24,7 @@ export const QUICKSTART_15_MINUTES: readonly QuickstartStep[] = [
     step: 1,
     title: "Créer une clé API Test",
     description:
-      "Dans Clés API (/espace/cles-api), générez une clé Test (préfixe ofk_test_…). Vos essais n'apparaissent pas chez les livreurs et ne sont jamais facturés.",
+      "Dans Clés API (/dashboard/api-keys), générez une clé Test (préfixe ofk_test_…). Vos essais n'apparaissent pas chez les livreurs et ne sont jamais facturés.",
     code: `export OFIKA_KEY="ofk_test_votre_cle_secrete"`,
   },
   {
@@ -50,7 +50,7 @@ export const QUICKSTART_15_MINUTES: readonly QuickstartStep[] = [
     step: 3,
     title: "Brancher un webhook Test et simuler la livraison",
     description:
-      "Enregistrez votre URL de test dans Webhooks (/espace/webhooks), cliquez sur « Envoyer un webhook de test », puis faites avancer la livraison sans livreur avec POST /v1/test/deliveries/{id}/simulate.",
+      "Enregistrez votre URL de test dans Webhooks (/dashboard/webhooks), cliquez sur « Envoyer un webhook de test », puis faites avancer la livraison sans livreur avec POST /v1/test/deliveries/{id}/simulate.",
     code: `curl -X POST https://votre-domaine/v1/test/deliveries/<DELIVERY_ID>/simulate \\
   -H "Authorization: Bearer $OFIKA_KEY" \\
   -H "Content-Type: application/json" \\

@@ -37,4 +37,12 @@ export const env = {
   get realtimeSecret() {
     return required("NEON_REALTIME_SECRET");
   },
+  /** Facultatif : clé du service d'envoi d'e-mails (Resend). Absente = e-mails non envoyés. */
+  get resendApiKey(): string | null {
+    return process.env.RESEND_API_KEY || null;
+  },
+  /** Expéditeur des e-mails, ex. « Ofika Delivery <no-reply@ofika.ci> » (domaine vérifié chez Resend). */
+  get mailFrom(): string {
+    return process.env.MAIL_FROM || "Ofika Delivery <onboarding@resend.dev>";
+  },
 };

@@ -22,7 +22,7 @@ export function AdminSidebarNav({ adminName, logoutAction }: AdminNavProps) {
 
   const isCompaniesActive =
     pathname === "/admin" || pathname.startsWith("/admin/companies");
-  const isBillingActive = pathname.startsWith("/admin/facturation");
+  const isBillingActive = pathname.startsWith("/admin/billing");
 
   return (
     <>
@@ -92,7 +92,7 @@ export function AdminSidebarNav({ adminName, logoutAction }: AdminNavProps) {
                     <span>Entreprises partenaires</span>
                   </Link>
                   <Link
-                    href="/admin/facturation"
+                    href="/admin/billing"
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
                       isBillingActive
@@ -179,7 +179,7 @@ export function AdminSidebarNav({ adminName, logoutAction }: AdminNavProps) {
             </Link>
 
             <Link
-              href="/admin/facturation"
+              href="/admin/billing"
               className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-xs font-semibold transition-all ${
                 isBillingActive
                   ? "bg-[#111111] text-white shadow-xs"

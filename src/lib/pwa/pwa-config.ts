@@ -5,7 +5,7 @@ export const PWA_MANIFEST: MetadataRoute.Manifest = {
   name: "Ofika Delivery — Livreur",
   short_name: "Ofika Livreur",
   description: "Espace livreur Ofika Delivery : prise en charge et validation des livraisons.",
-  start_url: "/livreur",
+  start_url: "/courier",
   scope: "/",
   display: "standalone",
   orientation: "portrait",

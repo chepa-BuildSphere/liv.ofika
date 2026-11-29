@@ -226,3 +226,296 @@ body {
 .ofika-pricing-table td {
   border: 0;
 }
+
+/* ── Page d'accueil : minimalisme éditorial (skill minimalist-ui) ──────────
+ * Monochrome chaud, bordures 1px #EAEAEA, ombres quasi nulles.
+ * L'orange de la marque reste réservé aux actions principales.
+ */
+@layer components {
+.ofk-min {
+  --ink: #111111;
+  --body: #2f3437;
+  --muted: #787774;
+  --bone: #f7f6f3;
+  --line: #eaeaea;
+  --line-strong: #d6d5d1;
+  --accent: #c2410c;
+  --accent-hover: #9a3412;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: #ffffff;
+  color: var(--body);
+  font-family: var(--font-ofk-sans), "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.ofk-min p { text-wrap: pretty; }
+.ofk-min h1, .ofk-min h2, .ofk-min h3 { text-wrap: balance; color: var(--ink); }
+
+.ofk-serif {
+  font-family: var(--font-ofk-serif), "Newsreader", Georgia, serif;
+  font-weight: 400;
+}
+.ofk-mono {
+  font-family: var(--font-geist-mono), "SF Mono", ui-monospace, monospace;
+}
+.ofk-h2 {
+  font-family: var(--font-ofk-serif), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.ofk-h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.ofk-eyebrow {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* Lueur d'ambiance très discrète, fixe, derrière le contenu */
+.ofk-ambient {
+  position: fixed;
+  inset: -20% -10% auto auto;
+  width: 70vw;
+  height: 70vw;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(closest-side, rgba(194, 120, 60, 0.05), transparent);
+}
+.ofk-min > header, .ofk-min > main, .ofk-min > footer { position: relative; z-index: 1; }
+
+/* Boutons */
+.ofk-btn-primary,
+.ofk-btn-dark,
+.ofk-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), transform 120ms var(--ease);
+}
+.ofk-btn-primary { background: var(--accent); color: #fff; }
+.ofk-btn-primary:hover { background: var(--accent-hover); }
+.ofk-btn-dark { background: var(--ink); color: #fff; }
+.ofk-btn-dark:hover { background: #333333; }
+.ofk-btn-ghost { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+.ofk-btn-ghost:hover { border-color: var(--line-strong); background: var(--bone); }
+.ofk-btn-primary:active, .ofk-btn-dark:active, .ofk-btn-ghost:active { transform: scale(0.98); }
+.ofk-min :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.ofk-navlink { color: var(--muted); transition: color 150ms ease; }
+.ofk-navlink:hover { color: var(--ink); }
+
+.ofk-arrowlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 2px;
+  transition: border-color 150ms ease;
+}
+.ofk-arrowlink::after { content: "\2192"; transition: transform 200ms var(--ease); }
+.ofk-arrowlink:hover { border-color: var(--ink); }
+.ofk-arrowlink:hover::after { transform: translateX(3px); }
+
+/* Étiquettes pastel */
+.ofk-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  padding: 0.25rem 0.7rem;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ofk-tag-red { background: #fdebec; color: #9f2f2d; }
+.ofk-tag-blue { background: #e1f3fe; color: #1f6c9f; }
+.ofk-tag-green { background: #edf3ec; color: #346538; }
+.ofk-tag-yellow { background: #fbf3db; color: #956400; }
+
+/* Cartes bento */
+.ofk-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 2rem;
+  overflow: hidden;
+  transition: box-shadow 200ms ease;
+}
+.ofk-card:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+
+/* Photos : désaturées, ton chaud, grain léger */
+.ofk-photo {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bone);
+}
+.ofk-photo img { filter: grayscale(1) sepia(0.12) contrast(1.02); }
+.ofk-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Fenêtre façon système d'exploitation */
+.ofk-window {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.ofk-window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.ofk-window-bar i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #e3e2de;
+}
+
+/* Boutons segmentés (onglets) */
+.ofk-seg {
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.ofk-seg:hover { color: var(--ink); background: var(--bone); }
+.ofk-seg.is-active { color: var(--ink); background: var(--bone); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* Champs de formulaire */
+.ofk-label { font-size: 14px; font-weight: 500; color: var(--ink); }
+.ofk-input {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.ofk-input::placeholder { color: #b4b3af; }
+.ofk-input:hover { border-color: var(--line-strong); }
+.ofk-input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.06); }
+.ofk-input[aria-invalid="true"] { border-color: #d9a3a4; background: #fffafa; }
+@media (min-width: 640px) { .ofk-input { height: 44px; font-size: 15px; } }
+
+/* Liens dans le texte */
+.ofk-inline-link,
+.ofk-legal a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+}
+.ofk-inline-link:hover,
+.ofk-legal a:hover { text-decoration-color: var(--ink); }
+
+/* Pages légales */
+.ofk-legal h2 { margin-top: 2.75rem; font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.ofk-legal p,
+.ofk-legal ul { margin-top: 0.9rem; line-height: 1.7; color: var(--body); }
+.ofk-legal ul { padding-left: 1.1rem; list-style: square; }
+.ofk-legal li + li { margin-top: 0.5rem; }
+.ofk-legal li::marker { color: var(--line-strong); }
+.ofk-legal strong { font-weight: 500; color: var(--ink); }
+
+/* Touches */
+.ofk-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 14px;
+}
+.ofk-kbd-lg { min-width: 48px; height: 56px; font-size: 24px; }
+
+/* FAQ : + / − */
+.ofk-faq summary::-webkit-details-marker { display: none; }
+.ofk-faq-icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.ofk-faq-icon::before,
+.ofk-faq-icon::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+  transition: transform 200ms var(--ease);
+}
+.ofk-faq-icon::before { left: 0; right: 0; top: 6px; height: 2px; }
+.ofk-faq-icon::after { top: 0; bottom: 0; left: 6px; width: 2px; }
+.ofk-faq[open] .ofk-faq-icon::after { transform: scaleY(0); }
+
+}
+
+/* Mouvement : apparition douce, en cascade */
+@media (prefers-reduced-motion: no-preference) {
+  .ofk-reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 600ms var(--ease), transform 600ms var(--ease);
+    transition-delay: calc(var(--index, 0) * 80ms);
+  }
+  .ofk-reveal[data-visible="true"] { opacity: 1; transform: none; }
+
+  @keyframes ofk-drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-8vw, 10vh, 0); }
+  }
+  .ofk-ambient { animation: ofk-drift 28s ease-in-out infinite alternate; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ofk-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .ofk-ambient { animation: none !important; }
+}

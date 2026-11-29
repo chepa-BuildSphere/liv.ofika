@@ -52,7 +52,7 @@ export function EspaceOnboardingProvider({ children }: { children: ReactNode }) 
 
   const openTour = useCallback(() => {
     const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
-    const isOnDashboard = currentPath === "/espace" || currentPath === "/dashboard";
+    const isOnDashboard = currentPath === "/dashboard" || currentPath === "/dashboard";
     if (!isOnDashboard) {
       router.push("/dashboard?tour=1");
       return;
@@ -64,7 +64,7 @@ export function EspaceOnboardingProvider({ children }: { children: ReactNode }) 
     if (typeof window === "undefined") return;
     const currentPath = window.location.pathname;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("tour") === "1" && (currentPath === "/espace" || currentPath === "/dashboard")) {
+    if (params.get("tour") === "1" && (currentPath === "/dashboard" || currentPath === "/dashboard")) {
       params.delete("tour");
       const nextSearch = params.toString();
       const cleanUrl = `${currentPath}${nextSearch ? `?${nextSearch}` : ""}`;
@@ -81,7 +81,7 @@ export function EspaceOnboardingProvider({ children }: { children: ReactNode }) 
     });
     setChecklistResetSignal((n) => n + 1);
     const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
-    const isOnDashboard = currentPath === "/espace" || currentPath === "/dashboard";
+    const isOnDashboard = currentPath === "/dashboard" || currentPath === "/dashboard";
     if (!isOnDashboard) {
       router.push("/dashboard");
     }

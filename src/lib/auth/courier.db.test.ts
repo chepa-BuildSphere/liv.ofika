@@ -11,7 +11,7 @@ import { computeDeviceFingerprint, hashToken } from "@/lib/security";
 import { tenantScope } from "@/lib/tenant/scope";
 import { activateAccount } from "./activation";
 import { loginCompanyUser, getCompanyUserBySession } from "./company-user";
-import { getCourierBySession, loginCourier, logoutCourier, PIN_MAX_FAILURES } from "./courier";
+import { changeCourierPin, getCourierBySession, loginCourier, logoutCourier, PIN_MAX_FAILURES } from "./courier";
 import { resetThrottle } from "./login-throttle";
 import { createPlatformAdmin, loginPlatformAdmin } from "./platform-admin";
 
@@ -223,6 +223,67 @@ describe("connexion livreur (base réelle)", () => {
       const [sessB] = await tx.select().from(sessions).where(eq(sessions.tokenHash, hashToken(loginB.token)));
       expect(sessB.deviceFingerprint).toMatch(/^[0-9a-f]{64}$/);
       expect(sessB.deviceFingerprint).not.toBe(expectedFpA);
+    });
+  });
+});
+
+describe("changement du PIN par le livreur (base réelle)", () => {
+  const NEW_PIN = "590274";
+
+  it("parcours complet : création, code d'accès, PIN, connexion, changement, reconnexion", async () => {
+    await inRolledBackTx(async (tx) => {
+      const { num, courierId } = await courierWithPin(tx);
+      const phoneA = await loginCourier(tx, num, PIN, meta);
+      const phoneB = await loginCourier(tx, num, PIN, { ip: "203.0.113.31", userAgent: "Autre téléphone" });
+      expect(phoneA.ok && phoneB.ok).toBe(true);
+      if (!phoneA.ok || !phoneB.ok) return;
+
+      const r = await changeCourierPin(tx, courierId, { currentPin: PIN, newPin: NEW_PIN, newPinConfirmation: NEW_PIN }, phoneA.token, meta);
+      expect(r).toEqual({ ok: true, revokedSessions: 1 });
+
+      // Le téléphone utilisé reste connecté, l'autre est déconnecté
+      expect(await getCourierBySession(tx, phoneA.token)).toMatchObject({ id: courierId });
+      expect(await getCourierBySession(tx, phoneB.token)).toBeNull();
+
+      // L'ancien PIN ne marche plus, le nouveau oui
+      expect(await loginCourier(tx, num, PIN, meta)).toEqual({ ok: false, error: "INVALID" });
+      expect((await loginCourier(tx, num, NEW_PIN, meta)).ok).toBe(true);
+
+      const [ev] = await tx
+        .select()
+        .from(auditEvents)
+        .where(and(eq(auditEvents.actorId, courierId), eq(auditEvents.eventType, "COURIER_PIN_CHANGED")));
+      expect(ev.payload).toMatchObject({ revokedSessions: 1 });
+    });
+  });
+
+  it("refuse un PIN actuel faux, un nouveau PIN faible, différent ou identique", async () => {
+    await inRolledBackTx(async (tx) => {
+      const { courierId } = await courierWithPin(tx);
+      const change = (currentPin: string, newPin: string, newPinConfirmation = newPin) =>
+        changeCourierPin(tx, courierId, { currentPin, newPin, newPinConfirmation }, null, meta);
+
+      expect(await change("111111", NEW_PIN)).toEqual({ ok: false, problem: "WRONG_CURRENT" });
+      expect(await change(PIN, "123456")).toEqual({ ok: false, problem: "WEAK" });
+      expect(await change(PIN, "12345")).toEqual({ ok: false, problem: "FORMAT" });
+      expect(await change(PIN, NEW_PIN, "590275")).toEqual({ ok: false, problem: "MISMATCH" });
+      expect(await change(PIN, PIN)).toEqual({ ok: false, problem: "SAME" });
+    });
+  });
+
+  it("5 PIN actuels faux bloquent aussi la connexion 15 min", async () => {
+    await inRolledBackTx(async (tx) => {
+      const { num, courierId } = await courierWithPin(tx);
+      let last;
+      for (let i = 0; i < PIN_MAX_FAILURES; i++) {
+        last = await changeCourierPin(tx, courierId, { currentPin: "730158", newPin: NEW_PIN, newPinConfirmation: NEW_PIN }, null, meta);
+      }
+      expect(last).toMatchObject({ ok: false, problem: "LOCKED" });
+      expect(await loginCourier(tx, num, PIN, meta)).toMatchObject({ ok: false, error: "LOCKED" });
+      expect(await changeCourierPin(tx, courierId, { currentPin: PIN, newPin: NEW_PIN, newPinConfirmation: NEW_PIN }, null, meta)).toMatchObject({
+        ok: false,
+        problem: "LOCKED",
+      });
     });
   });
 });

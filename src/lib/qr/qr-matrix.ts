@@ -211,16 +211,20 @@ export function encodeQrMatrix(text: string): boolean[][] {
     if (!isFunction[i][6]) setFn(i, 6, dark);
   }
 
-  // Informations de format (niveau L = 01, masque 0 = 000)
+  // Informations de format (niveau L = 01, masque 0 = 000), placement ISO/IEC 18004 §7.9.
+  // setFn(ligne, colonne). Bit 0 = bit de poids faible.
+  // Attention : ces positions ne sont pas symétriques ; les inverser rend le QR illisible.
   const formatBits = formatInfoBits(0b01, 0);
-  for (let i = 0; i <= 5; i++) setFn(8, i, ((formatBits >>> i) & 1) === 1);
-  setFn(8, 7, ((formatBits >>> 6) & 1) === 1);
-  setFn(8, 8, ((formatBits >>> 7) & 1) === 1);
-  setFn(7, 8, ((formatBits >>> 8) & 1) === 1);
-  for (let i = 9; i < 15; i++) setFn(14 - i, 8, ((formatBits >>> i) & 1) === 1);
-
-  for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, ((formatBits >>> i) & 1) === 1);
-  for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, ((formatBits >>> i) & 1) === 1);
+  const fbit = (i: number) => ((formatBits >>> i) & 1) === 1;
+  // 1re copie, autour du motif de détection en haut à gauche :
+  for (let i = 0; i <= 5; i++) setFn(i, 8, fbit(i)); // colonne 8, lignes 0 à 5
+  setFn(7, 8, fbit(6));
+  setFn(8, 8, fbit(7));
+  setFn(8, 7, fbit(8));
+  for (let i = 9; i < 15; i++) setFn(8, 14 - i, fbit(i)); // ligne 8, colonnes 5 à 0
+  // 2e copie, répartie sous le motif bas-gauche et à gauche du motif haut-droit :
+  for (let i = 0; i < 8; i++) setFn(8, size - 1 - i, fbit(i)); // ligne 8, colonnes de droite
+  for (let i = 8; i < 15; i++) setFn(size - 15 + i, 8, fbit(i)); // colonne 8, lignes du bas
 
   // Module sombre fixe
   setFn(size - 8, 8, true);

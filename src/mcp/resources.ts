@@ -2,13 +2,12 @@ import type { McpResourceDefinition, McpResourceContent } from "./types";
 import { OFIKA_OPENAPI_SPEC } from "@/lib/api-keys/openapi-spec";
 import { db } from "@/db";
 import { getPlatformPricePerDelivery } from "@/lib/billing/billing";
-import { DEFAULT_PRICE_PER_DELIVERY } from "@/lib/billing/billing-labels";
 
 export const OFIKA_MCP_RESOURCES: McpResourceDefinition[] = [
   {
     uri: "ofika://platform/pricing",
     name: "Tarification Officielle Ofika Delivery",
-    description: "Structure tarifaire de la plateforme (10 F CFA par course livree, 0 F abonnement, 0 F retour)",
+    description: "Structure tarifaire de la plateforme (tarif par course livree lu en base, 0 F abonnement, 0 F retour)",
     mimeType: "application/json",
   },
   {
@@ -28,12 +27,7 @@ export const OFIKA_MCP_RESOURCES: McpResourceDefinition[] = [
 export async function readMcpResource(uri: string): Promise<McpResourceContent> {
   switch (uri) {
     case "ofika://platform/pricing": {
-      let price = DEFAULT_PRICE_PER_DELIVERY;
-      try {
-        price = await getPlatformPricePerDelivery(db);
-      } catch {
-        price = DEFAULT_PRICE_PER_DELIVERY;
-      }
+      const price = await getPlatformPricePerDelivery(db);
       return {
         uri,
         mimeType: "application/json",

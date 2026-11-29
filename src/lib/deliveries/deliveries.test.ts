@@ -446,8 +446,8 @@ describe("QR de référence et bordereau PDF (3.7)", () => {
 });
 
 describe("PWA livreur : manifest et icônes PNG (4.1)", () => {
-  it("définit un manifest installable pour l'espace /livreur avec icônes 192 et 512", () => {
-    expect(PWA_MANIFEST.start_url).toBe("/livreur");
+  it("définit un manifest installable pour l'espace /courier avec icônes 192 et 512", () => {
+    expect(PWA_MANIFEST.start_url).toBe("/courier");
     expect(PWA_MANIFEST.display).toBe("standalone");
     expect(PWA_MANIFEST.theme_color).toBe("#C2410C");
     const sizes = (PWA_MANIFEST.icons ?? []).map((i) => `${i.sizes}:${i.purpose}`);

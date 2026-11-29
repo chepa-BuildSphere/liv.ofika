@@ -14,7 +14,7 @@ import {
   toggleBillingAction,
   type BillingMutationState,
 } from "../actions";
-import { MarkPaidButton } from "../../facturation/mark-paid-button";
+import { MarkPaidButton } from "../../billing/mark-paid-button";
 
 function formatDateTime(d: Date): string {
   return new Date(d).toLocaleString("fr-FR", {
