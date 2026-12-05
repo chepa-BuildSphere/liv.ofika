@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="c3-title c3-desc">
+  <title id="c3-title">Ofika Delivery — Concept 3 : Le Colis Blindé</title>
+  <desc id="c3-desc">Cube géométrique isométrique tricolore formant un V de validation en espace négatif.</desc>
+  <rect width="512" height="512" rx="108" fill="#09090B" />
+  <!-- Face supérieure (blanche — ouverture / expédition) -->
+  <polygon
+    id="cube-top"
+    points="256,96 396,174 256,248 116,174"
+    fill="#FFFFFF"
+  />
+  <!-- Bandeau ruban sur le dessus -->
+  <polygon
+    id="cube-tape"
+    points="222,115 290,152 256,171 188,134"
+    fill="#DC2626"
+  />
+  <!-- Face gauche (blanche adoucie / argent — structure) -->
+  <polygon
+    id="cube-left"
+    points="116,202 242,272 242,416 116,346"
+    fill="#E4E4E7"
+  />
+  <!-- Face droite (rouge cinéma — sceau actif) -->
+  <polygon
+    id="cube-right"
+    points="396,202 270,272 270,416 396,346"
+    fill="#DC2626"
+  />
+  <!-- Coche de validation blanche découpée sur la face droite -->
+  <path
+    id="cube-check"
+    d="M300 314 L326 340 L368 282"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="24"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

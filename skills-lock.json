@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "brandkit": {
+      "commit": "beb16b0d0f4dae9a6f5cb04ea41e97b93a54ab8e",
+      "computedHash": "f1db92e99b2c038fb9df1aa8c2307764c9d012185b8c9e19fcd026a187459d20",
+      "skillPath": "skills/brandkit/SKILL.md",
+      "source": "Leonxlnx/imagegen-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

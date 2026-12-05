@@ -1,0 +1,9 @@
+{
+  "name": "ofika-sting-3s",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration": 3
+}

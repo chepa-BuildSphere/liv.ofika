@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        * {
+          box-sizing: border-box;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          background: #09090b;
+          color: #ffffff;
+          font-family: Inter, system-ui, sans-serif;
+        }
+        #sting-bg-grid {
+          position: absolute;
+          inset: 0;
+          background-image:
+            radial-gradient(circle at 50% 42%, rgba(220, 38, 38, 0.24) 0%, rgba(9, 9, 11, 0) 58%),
+            linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+          background-size: 100% 100%, 90px 90px, 90px 90px;
+          opacity: 0.78;
+        }
+        #sting-vignette {
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(circle at 50% 44%, transparent 32%, rgba(0, 0, 0, 0.86) 100%);
+          pointer-events: none;
+        }
+        /* Zone sûre verticale TikTok/Reels/WhatsApp : top 168px, bottom 590px (168..1330), marge droite dégagée pour les boutons TikTok */
+        #sting-safe-stage {
+          position: absolute;
+          top: 168px;
+          left: 64px;
+          right: 144px;
+          bottom: 590px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        }
+        #sting-ribbons {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 18px;
+          pointer-events: none;
+          z-index: 4;
+        }
+        .sting-ribbon {
+          width: 14px;
+          height: 1520px;
+          border-radius: 999px;
+          transform-origin: 50% 50%;
+        }
+        .ribbon-crimson {
+          background: linear-gradient(180deg, transparent 0%, #dc2626 24%, #ef4444 50%, #dc2626 76%, transparent 100%);
+        }
+        .ribbon-ruby {
+          width: 24px;
+          background: linear-gradient(180deg, transparent 0%, #991b1b 20%, #e11d48 50%, #991b1b 80%, transparent 100%);
+        }
+        .ribbon-white {
+          width: 8px;
+          background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.9) 50%, transparent 100%);
+        }
+        #sting-core-beam {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: 6px;
+          height: 1600px;
+          margin-left: -3px;
+          margin-top: -800px;
+          background: linear-gradient(180deg, transparent 0%, #ffffff 42%, #e11d48 50%, #ffffff 58%, transparent 100%);
+          box-shadow: 0 0 42px rgba(225, 29, 72, 0.9);
+          z-index: 5;
+        }
+        #sting-pulse-ring {
+          position: absolute;
+          inset: -12px;
+          border-radius: 64px;
+          border: 4px solid #e11d48;
+          box-shadow: 0 0 45px rgba(225, 29, 72, 0.7);
+          opacity: 0;
+          z-index: 1;
+          pointer-events: none;
+        }
+        #sting-lockup {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          z-index: 10;
+        }
+        #sting-icon-wrap {
+          position: relative;
+          width: 256px;
+          height: 256px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        #sting-icon-card {
+          position: relative;
+          width: 256px;
+          height: 256px;
+          border-radius: 56px;
+          background: #111114;
+          box-shadow:
+            0 30px 90px rgba(0, 0, 0, 0.75),
+            0 0 0 2px rgba(255, 255, 255, 0.14),
+            0 0 70px rgba(220, 38, 38, 0.34);
+          overflow: hidden;
+        }
+        #sting-glint {
+          position: absolute;
+          top: -40px;
+          left: -180px;
+          width: 110px;
+          height: 360px;
+          background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
+          transform: rotate(24deg);
+          pointer-events: none;
+          z-index: 3;
+        }
+        #sting-logo-svg {
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+        #sting-wordmark {
+          margin-top: 44px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+        .sting-mask-line {
+          overflow: hidden;
+          padding: 4px 16px;
+        }
+        #sting-brand-main {
+          font-family: "Archivo Black", Inter, sans-serif;
+          font-size: 112px;
+          font-weight: 900;
+          line-height: 0.96;
+          letter-spacing: -0.04em;
+          color: #ffffff;
+        }
+        #sting-brand-sub {
+          font-family: "Archivo Black", Inter, sans-serif;
+          font-size: 76px;
+          font-weight: 900;
+          line-height: 1.04;
+          letter-spacing: -0.02em;
+          color: #dc2626;
+        }
+        #sting-rule {
+          width: 320px;
+          height: 4px;
+          margin: 22px 0 18px 0;
+          border-radius: 999px;
+          background: linear-gradient(90deg, transparent 0%, #dc2626 50%, transparent 100%);
+          transform-origin: 50% 50%;
+        }
+        #sting-tagline {
+          font-family: Inter, sans-serif;
+          font-size: 28px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: #e4e4e7;
+          white-space: nowrap;
+        }
+      </style>
+
+      <div id="root" data-composition-id="sting-scene" data-width="1080" data-height="1920">
+        <div id="sting-bg-grid"></div>
+
+        <div id="sting-core-beam"></div>
+
+        <div id="sting-ribbons">
+          <div id="ribbon-1" class="sting-ribbon ribbon-crimson"></div>
+          <div id="ribbon-2" class="sting-ribbon ribbon-white"></div>
+          <div id="ribbon-3" class="sting-ribbon ribbon-ruby"></div>
+          <div id="ribbon-4" class="sting-ribbon ribbon-white"></div>
+          <div id="ribbon-5" class="sting-ribbon ribbon-crimson"></div>
+        </div>
+
+        <div id="sting-safe-stage">
+          <div id="sting-lockup">
+            <div id="sting-icon-wrap">
+              <div id="sting-pulse-ring" data-layout-allow-overflow></div>
+              <div id="sting-icon-card">
+                <div id="sting-glint" data-layout-allow-overflow></div>
+                <svg
+                  id="sting-logo-svg"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 512 512"
+                  role="img"
+                  aria-label="Ofika Delivery"
+                >
+                  <!-- Tracé laser du cadre O (chemin continu) -->
+                  <path
+                    id="svg-frame-stroke"
+                    d="M300 132 H156 A24 24 0 0 0 132 156 V356 A24 24 0 0 0 156 380 H356 A24 24 0 0 0 380 356 V212"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="48"
+                    stroke-linecap="square"
+                    stroke-linejoin="round"
+                    pathLength="1"
+                    stroke-dasharray="1 1.2"
+                    stroke-dashoffset="1.02"
+                  />
+                  <!-- Cadre O net (remplit après le tracé) -->
+                  <path
+                    id="svg-frame-solid"
+                    d="M156 108 H300 V156 H172 A16 16 0 0 0 156 172 V340 A16 16 0 0 0 172 356 H340 A16 16 0 0 0 356 340 V212 H404 V356 A48 48 0 0 1 356 404 H156 A48 48 0 0 1 108 356 V156 A48 48 0 0 1 156 108 Z"
+                    fill="#FFFFFF"
+                    opacity="0"
+                  />
+                  <!-- Marqueur QR rouge en haut à droite -->
+                  <rect
+                    id="svg-qr-stamp"
+                    x="328"
+                    y="108"
+                    width="76"
+                    height="76"
+                    rx="16"
+                    fill="#DC2626"
+                  />
+                  <!-- Coche de remise validée -->
+                  <path
+                    id="svg-check-ribbon"
+                    d="M196 262 L242 308 L328 210"
+                    fill="none"
+                    stroke="#E11D48"
+                    stroke-width="40"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    pathLength="1"
+                    stroke-dasharray="1 1.2"
+                    stroke-dashoffset="1.02"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div id="sting-wordmark">
+              <div class="sting-mask-line" data-layout-allow-overflow>
+                <div id="sting-brand-main" data-var-text="brandMain">OFIKA</div>
+              </div>
+              <div class="sting-mask-line" data-layout-allow-overflow>
+                <div id="sting-brand-sub" data-var-text="brandSub">DELIVERY</div>
+              </div>
+              <div id="sting-rule"></div>
+              <div class="sting-mask-line" data-layout-allow-overflow>
+                <div id="sting-tagline" data-var-text="tagline">COLIS LIVRÉ · PREUVE BLINDÉE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sting-vignette"></div>
+      </div>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+
+        // Beat 1 (0.00 -> 0.36s) : Faisceau scanner rouge + Rubans style Netflix déjà visibles dès Frame 0
+        tl.fromTo(
+          "#sting-core-beam",
+          { opacity: 1, scaleY: 0.9, scaleX: 1.8 },
+          { opacity: 0, scaleY: 1.15, scaleX: 0.2, duration: 0.34, ease: "power3.in" },
+          0,
+        );
+
+        tl.fromTo(
+          "#ribbon-1",
+          { x: -340, scaleY: 0.35, opacity: 0.75 },
+          { x: 0, scaleY: 1, opacity: 0.95, duration: 0.26, ease: "power4.out" },
+          0,
+        )
+          .fromTo(
+            "#ribbon-2",
+            { x: -160, scaleY: 0.45, opacity: 0.8 },
+            { x: 0, scaleY: 1, opacity: 0.9, duration: 0.25, ease: "power4.out" },
+            0,
+          )
+          .fromTo(
+            "#ribbon-3",
+            { x: 0, scaleY: 0.85, opacity: 0.95 },
+            { x: 0, scaleY: 1, opacity: 1, duration: 0.24, ease: "power4.out" },
+            0,
+          )
+          .fromTo(
+            "#ribbon-4",
+            { x: 160, scaleY: 0.45, opacity: 0.8 },
+            { x: 0, scaleY: 1, opacity: 0.9, duration: 0.25, ease: "power4.out" },
+            0,
+          )
+          .fromTo(
+            "#ribbon-5",
+            { x: 340, scaleY: 0.35, opacity: 0.75 },
+            { x: 0, scaleY: 1, opacity: 0.95, duration: 0.26, ease: "power4.out" },
+            0,
+          );
+
+        tl.to(
+          ".sting-ribbon",
+          {
+            scaleY: 0.14,
+            scaleX: 0.3,
+            opacity: 0,
+            duration: 0.14,
+            ease: "power3.in",
+          },
+          0.24,
+        );
+
+        // Beat 2 (0.34 -> 0.94s) : Carte Sceau QR + Tracé laser + Tampon QR + Coche Impact
+        tl.fromTo(
+          "#sting-icon-wrap",
+          { y: 120 },
+          { y: 120, duration: 0.50, ease: "none" },
+          0,
+        );
+
+        tl.fromTo(
+          "#sting-icon-card",
+          { scale: 0.64, opacity: 0 },
+          { scale: 1.04, opacity: 1, duration: 0.18, ease: "power4.out" },
+          0.34,
+        ).to(
+          "#sting-icon-card",
+          { scale: 1, duration: 0.12, ease: "power2.out" },
+          0.52,
+        );
+
+        tl.fromTo(
+          "#svg-frame-stroke",
+          { strokeDashoffset: 1.02 },
+          { strokeDashoffset: 0, duration: 0.34, ease: "power2.out" },
+          0.34,
+        );
+
+        tl.fromTo(
+          "#svg-frame-solid",
+          { opacity: 0 },
+          { opacity: 1, duration: 0.1, ease: "power1.out" },
+          0.66,
+        ).to(
+          "#svg-frame-stroke",
+          { opacity: 0, duration: 0.06, ease: "none" },
+          0.70,
+        );
+
+        tl.fromTo(
+          "#svg-qr-stamp",
+          { scale: 0.15, opacity: 0, transformOrigin: "50% 50%" },
+          { scale: 1.15, opacity: 1, duration: 0.14, ease: "back.out(2)" },
+          0.62,
+        ).to(
+          "#svg-qr-stamp",
+          { scale: 1, duration: 0.1, ease: "power2.out" },
+          0.76,
+        );
+
+        // Coche rouge + onde choc (sync impact audio à 0.79s)
+        tl.fromTo(
+          "#svg-check-ribbon",
+          { strokeDashoffset: 1.02 },
+          { strokeDashoffset: 0, duration: 0.22, ease: "power3.out" },
+          0.74,
+        );
+
+        tl.to(
+          "#sting-icon-card",
+          { scale: 1.05, duration: 0.07, ease: "power2.out" },
+          0.78,
+        ).to(
+          "#sting-icon-card",
+          { scale: 1, duration: 0.15, ease: "power2.inOut" },
+          0.85,
+        );
+
+        tl.fromTo(
+          "#sting-pulse-ring",
+          { scale: 0.88, opacity: 0 },
+          { scale: 0.96, opacity: 0.95, duration: 0.05, ease: "none" },
+          0.77,
+        ).to(
+          "#sting-pulse-ring",
+          { scale: 1.65, opacity: 0, duration: 0.40, ease: "power3.out" },
+          0.82,
+        );
+
+        // Beat 3 (0.84 -> 3.00s) : Remontée de l'icône + Révélation Wordmark avec >= 2.0s de lecture
+        tl.to(
+          "#sting-icon-wrap",
+          { y: 0, duration: 0.34, ease: "power3.inOut" },
+          0.80,
+        );
+
+        tl.fromTo(
+          "#sting-brand-main",
+          { yPercent: 115, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.22, ease: "power4.out" },
+          0.82,
+        );
+
+        tl.fromTo(
+          "#sting-brand-sub",
+          { yPercent: 115, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.22, ease: "power4.out" },
+          0.86,
+        );
+
+        tl.fromTo(
+          "#sting-rule",
+          { scaleX: 0, opacity: 0 },
+          { scaleX: 1, opacity: 1, duration: 0.22, ease: "power3.out" },
+          0.90,
+        );
+
+        tl.fromTo(
+          "#sting-tagline",
+          { yPercent: 110, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.20, ease: "power3.out" },
+          0.90,
+        );
+
+        // Reflet spéculaire net pendant le hold final
+        tl.fromTo(
+          "#sting-glint",
+          { x: 0, opacity: 0 },
+          { x: 460, opacity: 1, duration: 0.55, ease: "power2.inOut" },
+          1.75,
+        );
+
+        window.__timelines["sting-scene"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

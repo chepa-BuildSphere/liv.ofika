@@ -47,3 +47,7 @@ next-env.d.ts
 
 # captures des tests navigateur
 .playwright-mcp/
+
+# hyperframes caches / preview artifacts & local browser logs
+**/.hyperframes/
+debug.log

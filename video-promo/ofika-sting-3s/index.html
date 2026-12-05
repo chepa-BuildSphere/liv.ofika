@@ -1,0 +1,127 @@
+<!doctype html>
+<html
+  lang="fr"
+  data-composition-variables='[
+    {"id":"brandMain","type":"string","label":"Marque ligne 1","default":"OFIKA"},
+    {"id":"brandSub","type":"string","label":"Marque ligne 2","default":"DELIVERY"},
+    {"id":"tagline","type":"string","label":"Signature","default":"COLIS LIVRÉ · PREUVE BLINDÉE"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Ofika Delivery — Hook Identitaire 3s (Style Netflix)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #09090b;
+        overflow: hidden;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #09090b;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      #sting-scene {
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="ofika-sting-3s"
+      data-start="0"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+      data-duration="3"
+    >
+      <div
+        id="sting-scene"
+        class="clip"
+        data-composition-id="sting-scene"
+        data-composition-src="compositions/sting-scene.html"
+        data-start="0"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- Bus Audio Master SFX avec limiteur -1.2 dBTP -->
+      <hf-audio-group
+        id="sting-sfx-bus"
+        data-label="Signature Sonore Ofika"
+        data-volume="1"
+        data-fx-chain='{"version":1,"nodes":[{"type":"limiter","id":"lim1","params":{"threshold":-1.2,"release":80}}]}'
+      ></hf-audio-group>
+
+      <!-- 1. Ignition laser scanner (0.01s) -->
+      <audio
+        id="sfx-ignition"
+        src=".media/audio/sfx/sfx_003.mp3"
+        data-audio-group="sting-sfx-bus"
+        data-start="0.01"
+        data-duration="0.12"
+        data-track-index="1"
+        data-volume="0.85"
+      ></audio>
+
+      <!-- 2. Riser sweep rubans (0.01s -> pic à 0.37s sur le snap du Sceau QR) -->
+      <audio
+        id="sfx-riser"
+        src=".media/audio/sfx/sfx_001.mp3"
+        data-audio-group="sting-sfx-bus"
+        data-start="0.01"
+        data-media-start="0.31"
+        data-duration="0.62"
+        data-track-index="2"
+        data-volume="0.72"
+        data-fade-out="0.20"
+      ></audio>
+
+      <!-- 3. Snap du marqueur QR rouge (0.62s) -->
+      <audio
+        id="sfx-qr-snap"
+        src=".media/audio/sfx/sfx_003.mp3"
+        data-audio-group="sting-sfx-bus"
+        data-start="0.62"
+        data-duration="0.12"
+        data-track-index="3"
+        data-volume="0.68"
+      ></audio>
+
+      <!-- 4. Impact grave "Ta-Dum Ofika" (peak à 0.80s, 1 frame après le coup de coche) -->
+      <audio
+        id="sfx-impact"
+        src=".media/audio/sfx/sfx_004.mp3"
+        data-audio-group="sting-sfx-bus"
+        data-start="0.73"
+        data-duration="2.10"
+        data-track-index="4"
+        data-volume="0.58"
+        data-fade-out="0.35"
+      ></audio>
+    </div>
+
+    <script>
+      window.__timelines["ofika-sting-3s"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        * {
+          box-sizing: border-box;
+        }
+        #root {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+          pointer-events: none;
+          font-family: Inter, system-ui, sans-serif;
+        }
+        .cap-box {
+          position: absolute;
+          left: 124px;
+          right: 308px;
+          bottom: 785px;
+          display: flex;
+          justify-content: center;
+          pointer-events: none;
+        }
+        .cap-pill {
+          display: inline-block;
+          max-width: 650px;
+          padding: 14px 24px;
+          border-radius: 18px;
+          background: rgba(9, 9, 11, 0.92);
+          border: 2px solid rgba(255, 255, 255, 0.18);
+          color: #ffffff;
+          font-size: 32px;
+          font-weight: 800;
+          line-height: 1.24;
+          text-align: center;
+          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        }
+        .cap-red {
+          color: #f87171;
+        }
+        .cap-green {
+          color: #4ade80;
+        }
+      </style>
+
+      <div id="root" data-composition-id="captions-track" data-width="1080" data-height="1920">
+        <div id="cap-1" class="cap-box">
+          <div class="cap-pill">Tu connais cette scène ?</div>
+        </div>
+        <div id="cap-2" class="cap-box">
+          <div class="cap-pill">Ton livreur dit : <span class="cap-red">« j&apos;ai livré »</span>.</div>
+        </div>
+        <div id="cap-3" class="cap-box">
+          <div class="cap-pill">Le client jure : <span class="cap-red">« j&apos;ai rien reçu ! »</span></div>
+        </div>
+        <div id="cap-4" class="cap-box">
+          <div class="cap-pill">Et au milieu, <span class="cap-red">c&apos;est toi qui perds l&apos;argent.</span></div>
+        </div>
+        <div id="cap-5" class="cap-box">
+          <div class="cap-pill">Avec <span class="cap-red">Ofika Delivery</span>, fini les palabres.</div>
+        </div>
+        <div id="cap-6" class="cap-box">
+          <div class="cap-pill">Il scanne le QR code, <span class="cap-green">zéro appli.</span></div>
+        </div>
+        <div id="cap-7" class="cap-box">
+          <div class="cap-pill">Un code secret à <span class="cap-red">4 chiffres</span> s&apos;affiche.</div>
+        </div>
+        <div id="cap-8" class="cap-box">
+          <div class="cap-pill">Il le dicte, GPS enregistré, <span class="cap-green">bouclé !</span></div>
+        </div>
+        <div id="cap-9" class="cap-box">
+          <div class="cap-pill"><span class="cap-green">0 F abonnement · 0 F retours :</span> paie au livré.</div>
+        </div>
+      </div>
+
+      <script>
+        const cues = [
+          ["#cap-1", 0.12, 1.88],
+          ["#cap-2", 1.90, 4.28],
+          ["#cap-3", 4.30, 6.98],
+          ["#cap-4", 7.01, 10.86],
+          ["#cap-5", 10.89, 14.04],
+          ["#cap-6", 14.07, 19.24],
+          ["#cap-7", 19.28, 22.36],
+          ["#cap-8", 22.39, 26.80],
+          ["#cap-9", 26.83, 31.65],
+        ];
+
+        const tl = gsap.timeline({ paused: true });
+
+        for (const [sel, start, end] of cues) {
+          tl.set(sel, { opacity: 0, visibility: "hidden" }, 0);
+          tl.set(sel, { visibility: "visible" }, start);
+          tl.fromTo(
+            sel,
+            { opacity: 0, y: 12 },
+            { opacity: 1, y: 0, duration: 0.14, ease: "power2.out" },
+            start,
+          );
+          tl.to(sel, { opacity: 0, duration: 0.12, ease: "power2.in" }, end - 0.12);
+          tl.set(sel, { opacity: 0, visibility: "hidden" }, end);
+        }
+
+        window.__timelines["captions-track"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

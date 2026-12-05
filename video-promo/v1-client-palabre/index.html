@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Ofika Delivery V1 — Le client qui jure qu'il n'a rien reçu</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #09090b;
+        overflow: hidden;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #09090b;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      #scene-1-palabre,
+      #scene-2-tension,
+      #scene-3-qr,
+      #scene-4-proof,
+      #scene-5-sting {
+        z-index: 10;
+      }
+      #captions-track {
+        z-index: 50;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="v1-client-palabre"
+      data-start="0"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+      data-duration="35"
+    >
+      <!-- ACTE 1 : Conflit WhatsApp (0.00s -> 7.00s) -->
+      <div
+        id="scene-1-palabre"
+        class="clip"
+        data-composition-id="scene-1-palabre"
+        data-composition-src="compositions/scene-1-palabre.html"
+        data-start="0"
+        data-duration="7"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- ACTE 2 : Tension perte d'argent (7.00s -> 10.90s) -->
+      <div
+        id="scene-2-tension"
+        class="clip"
+        data-composition-id="scene-2-tension"
+        data-composition-src="compositions/scene-2-tension.html"
+        data-start="7"
+        data-duration="3.9"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- ACTE 3 : Bascule Ofika + QR 3 min (10.90s -> 19.25s) -->
+      <div
+        id="scene-3-qr"
+        class="clip"
+        data-composition-id="scene-3-qr"
+        data-composition-src="compositions/scene-3-qr.html"
+        data-start="10.9"
+        data-duration="8.35"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- ACTE 4 : Code 4 chiffres + GPS + Offre (19.25s -> 32.00s) -->
+      <div
+        id="scene-4-proof"
+        class="clip"
+        data-composition-id="scene-4-proof"
+        data-composition-src="compositions/scene-4-proof.html"
+        data-start="19.25"
+        data-duration="12.75"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- ACTE 5 : Sting Identitaire 3s façon Netflix (32.00s -> 35.00s) -->
+      <div
+        id="scene-5-sting"
+        class="clip"
+        data-composition-id="scene-5-sting"
+        data-composition-src="compositions/scene-5-sting.html"
+        data-start="32"
+        data-duration="3"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- PISTE UNIQUE DE SOUS-TITRES (0.00s -> 32.00s) -->
+      <div
+        id="captions-track"
+        class="clip"
+        data-composition-id="captions-track"
+        data-composition-src="compositions/captions-track.html"
+        data-start="0"
+        data-duration="32"
+        data-track-index="1"
+        data-track-kind="captions"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+
+      <!-- AUDIO : Bus Voix-Off + Musique sculptée par Voiceover Carve + SFX calés -->
+      <hf-audio-group
+        id="voiceover"
+        data-label="Voix-Off V1"
+        data-volume="1"
+        data-fx-chain='{"version":1,"nodes":[{"type":"highpass","id":"hp1","params":{"frequency":85,"q":0.7}},{"type":"compressor","id":"c1","params":{"threshold":-18,"ratio":3}},{"type":"limiter","id":"l1","params":{"threshold":-1.2,"release":80}}]}'
+      ></hf-audio-group>
+
+      <audio
+        id="vo-main"
+        src="assets/vo-main.mp3"
+        data-audio-group="voiceover"
+        data-start="0"
+        data-duration="31.65"
+        data-track-index="2"
+        data-volume="1"
+      ></audio>
+
+      <audio
+        id="bgm-bed"
+        src="assets/bgm-v1.wav"
+        data-start="0"
+        data-duration="32"
+        data-track-index="3"
+        data-volume="0.14"
+        data-fade-in="0.35"
+        data-fade-out="1.2"
+        data-fx-carve='{"enabled":true,"sources":["voiceover"],"strength":0.8,"dynamic":true}'
+        data-fx-chain='{"version":1,"nodes":[{"type":"peaking","id":"c1","fromCarve":true,"params":{"frequency":400,"gain":-7.4,"q":2}},{"type":"peaking","id":"c2","fromCarve":true,"params":{"frequency":1000,"gain":-8.2,"q":2}},{"type":"peaking","id":"c3","fromCarve":true,"params":{"frequency":1600,"gain":-14.8,"q":2}},{"type":"peaking","id":"c4","fromCarve":true,"params":{"frequency":2500,"gain":-7.4,"q":2}}]}'
+      ></audio>
+
+      <!-- SFX calés sur l'image (groupe sfx séparé du groupe voiceover) -->
+      <hf-audio-group
+        id="sfx"
+        data-label="Effets Sonores"
+        data-volume="1"
+        data-fx-chain='{"version":1,"nodes":[{"type":"limiter","id":"slim","params":{"threshold":-1.2,"release":80}}]}'
+      ></hf-audio-group>
+
+      <!-- Pop bulles WhatsApp (1.75s et 4.15s) -->
+      <audio id="sfx-pop-1" src="assets/sfx-pop.mp3" data-audio-group="sfx" data-start="1.68" data-duration="0.35" data-track-index="4" data-volume="0.85"></audio>
+      <audio id="sfx-pop-2" src="assets/sfx-pop.mp3" data-audio-group="sfx" data-start="4.08" data-duration="0.35" data-track-index="4" data-volume="0.9"></audio>
+
+      <!-- Whoosh bascule scène 2 -> scène 3 (10.45s -> pic à 10.95s) -->
+      <audio id="sfx-whoosh-1" src="assets/sfx-whoosh.mp3" data-audio-group="sfx" data-start="10.40" data-media-start="2.00" data-duration="1.10" data-track-index="4" data-volume="0.65" data-fade-out="0.3"></audio>
+
+      <!-- Clic scan QR (16.40s) + Pop chiffres (19.65s) + Impact Livré (25.22s) -->
+      <audio id="sfx-qr-scan" src="assets/sfx-click.mp3" data-audio-group="sfx" data-start="16.40" data-duration="0.12" data-track-index="4" data-volume="0.75"></audio>
+      <audio id="sfx-code-pop" src="assets/sfx-pop.mp3" data-audio-group="sfx" data-start="19.60" data-duration="0.35" data-track-index="4" data-volume="0.85"></audio>
+      <audio id="sfx-proof-hit" src="assets/sfx-hit.mp3" data-audio-group="sfx" data-start="25.20" data-duration="1.80" data-track-index="4" data-volume="0.50" data-fade-out="0.4"></audio>
+
+      <!-- Signature sonore Sting 3s (32.00s -> 35.00s) -->
+      <audio id="sfx-sting-ign" src="assets/sfx-click.mp3" data-audio-group="sfx" data-start="32.01" data-duration="0.12" data-track-index="4" data-volume="0.85"></audio>
+      <audio id="sfx-sting-riser" src="assets/sfx-riser.mp3" data-audio-group="sfx" data-start="32.01" data-media-start="0.31" data-duration="0.62" data-track-index="5" data-volume="0.70" data-fade-out="0.2"></audio>
+      <audio id="sfx-sting-qr" src="assets/sfx-click.mp3" data-audio-group="sfx" data-start="32.62" data-duration="0.12" data-track-index="4" data-volume="0.70"></audio>
+      <audio id="sfx-sting-hit" src="assets/sfx-hit.mp3" data-audio-group="sfx" data-start="32.73" data-duration="2.10" data-track-index="5" data-volume="0.58" data-fade-out="0.35"></audio>
+    </div>
+
+    <script>
+      window.__timelines["v1-client-palabre"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
