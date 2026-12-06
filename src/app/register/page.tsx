@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/auth/user-session";
 import { CompanyRegisterForm } from "./company-register-form";
 import { ofkFontVars } from "../ofk-fonts";
+import { OfikaMark } from "@/components/wordmark";
 
 export const metadata: Metadata = {
   title: "Inscription Business — Ofika Delivery",
@@ -25,8 +26,11 @@ export default function RegisterCompanyPage() {
     <div className={`ofk-min flex flex-col ${ofkFontVars}`}>
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <Link href="/" className="ofk-serif text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
-            Ofika<span className="text-[var(--accent)]">.</span>
+          <Link href="/" className="ofk-serif inline-flex items-center gap-2.5 text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
+            <OfikaMark className="h-7 w-7 shrink-0" />
+            <span>
+              Ofika<span className="text-[var(--accent)]">.</span>
+            </span>
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-[var(--muted)] sm:inline">Déjà un compte ?</span>

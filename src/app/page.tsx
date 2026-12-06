@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ofkFontVars } from "./ofk-fonts";
+import { OfikaMark } from "@/components/wordmark";
 import { getCachedPlatformPrice } from "@/lib/billing/public-price";
 import {
   RevealOnScroll,
@@ -107,8 +108,11 @@ export default async function Home() {
       {/* ── Navigation ── */}
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-          <Link href="/" className="ofk-serif text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
-            Ofika<span className="text-[var(--accent)]">.</span>
+          <Link href="/" className="ofk-serif inline-flex items-center gap-2.5 text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
+            <OfikaMark className="h-7 w-7 shrink-0" />
+            <span>
+              Ofika<span className="text-[var(--accent)]">.</span>
+            </span>
           </Link>
 
           <nav aria-label="Navigation principale" className="hidden items-center gap-8 text-sm text-[var(--muted)] lg:flex">
@@ -450,8 +454,11 @@ export default async function Home() {
       <footer className="border-t border-[var(--line)] px-5 py-16 sm:px-8">
         <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-12">
           <div className="md:col-span-6">
-            <p className="ofk-serif text-[30px] leading-none tracking-[-0.02em]">
-              Ofika<span className="text-[var(--accent)]">.</span>
+            <p className="ofk-serif inline-flex items-center gap-2.5 text-[30px] leading-none tracking-[-0.02em]">
+              <OfikaMark className="h-8 w-8 shrink-0" />
+              <span>
+                Ofika<span className="text-[var(--accent)]">.</span>
+              </span>
             </p>
             <p className="mt-4 max-w-[30ch] text-sm leading-[1.6] text-[var(--muted)]">
               Gestion des livraisons avec preuve de remise. Abidjan, Côte d&apos;Ivoire.

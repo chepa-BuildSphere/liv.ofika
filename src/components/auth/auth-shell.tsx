@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ofkFontVars } from "@/app/ofk-fonts";
+import { OfikaMark } from "@/components/wordmark";
 
 // Cadre des petites pages d'authentification (mot de passe oublié, réinitialisation), style `.ofk-min`.
 export function AuthShell({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
@@ -8,8 +9,11 @@ export function AuthShell({ title, intro, children }: { title: string; intro?: R
     <div className={`ofk-min flex flex-col ${ofkFontVars}`}>
       <header className="border-b border-[var(--line)]">
         <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="ofk-serif text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
-            Ofika<span className="text-[var(--accent)]">.</span>
+          <Link href="/" className="ofk-serif inline-flex items-center gap-2.5 text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
+            <OfikaMark className="h-7 w-7 shrink-0" />
+            <span>
+              Ofika<span className="text-[var(--accent)]">.</span>
+            </span>
           </Link>
           <Link href="/login" className="ofk-navlink text-sm">
             Connexion

@@ -2,7 +2,7 @@
 
 > **Décisions validées (`/grille`) :**
 > - **Moteur de production :** 100% **HyperFrames** (HTML + GSAP + FFmpeg) → vidéos `.mp4` `1080×1920` (`30 fps`) prêtes à poster sur TikTok, Instagram Reels & Statut WhatsApp. *(DaVinci Resolve non requis.)*
-> - **Logo :** Création/finalisation d'un **vrai logo SVG Ofika Delivery** en première tâche, puis construction du **Sting 3s style « Netflix »** autour.
+> - **Logo :** Création/finalisation d'un **vrai logo SVG Ofika Delivery** en première tâche, puis construction du **Sting 5s style « Netflix »** autour.
 > - **Palette vidéo :** **Rouge cinéma (`#DC2626` / `#E11D48`) + Noir (`#09090B`) + Blanc (`#FFFFFF`)**, avec **Vert (`#15803D`)** réservé au payoff *« Livré / Preuve validée »*.
 > - **Voix off :** Enregistrement de **ta propre voix** (téléphone) pour un rendu 100% familier et authentique, nettoyé et mixé avec `ffmpeg` + `Voiceover Carve`.
 > - **Tarif annoncé :** Aucun chiffre fixe en F CFA — message : **« Paiement uniquement par livraison validée · 0 F d'abonnement · 0 F sur les retours »**.
@@ -12,22 +12,22 @@
 
 ---
 
-## 1. Le Hook Identitaire 3 Secondes — Style « Netflix » (`ofika-sting-3s`)
+## 1. Le Hook Identitaire 5 Secondes — Style « Netflix » (`ofika-sting-5s`)
 
 > **Règle verticale (`vertical.md`) :** sur TikTok/Reels, les 2 premières secondes doivent accrocher immédiatement par une phrase ou une image choc (jamais un écran noir avec juste un logo).
 > **Stratégie :**
-> - **En OUTRO (fin de chaque vidéo — 2,5 à 3 s)** : le **Sting « Netflix » complet** d'Ofika Delivery claque comme une signature mémorable que les gens reconnaissent avant même la fin.
+> - **En OUTRO (fin de chaque vidéo — 5 s)** : le **Sting « Netflix » complet** d'Ofika Delivery claque comme une signature mémorable que les gens reconnaissent avant même la fin.
 > - **En INTRO (début des vidéos série/épisode ou en micro-flash 0,8 s)** : version ultra-rapide (bandes rouges verticales qui s'ouvrent sur le plan d'action) pour ne pas faire scroller l'utilisateur.
 
-### Chorégraphie du Sting 3.0 s (`1080 × 1920` et déclinable `16:9`)
-- **0.00s → 0.40s (Impact) :** Fond noir profond (`#09090B`), ligne rouge rubis (`#DC2626` / `#E11D48`) qui tranche l'écran verticalement comme un faisceau laser de scanner QR.
-- **0.40s → 1.30s (Révélation du Logo) :** Le faisceau se déploie en **rubans cinématiques rouges et blancs** qui se replient exactement sur la silhouette du **Logo Ofika** en 3D (`perspective` + reflets spéculaires).
-- **1.30s → 2.20s (Signature texte) :** Le mot **OFIKA** claque avec un léger *overshoot* élastique, suivi du mot **DELIVERY** en rouge incandescent qui s'allume comme un tampon certifié. Micro-sous-titre : *« Colis livré. Preuve blindée. »*
-- **2.20s → 3.00s (Hold + Transition) :** Hold lisible + respiration lumineuse rouge sur le logo.
+### Chorégraphie du Sting 5.0 s (`1080 × 1920` et déclinable `16:9`)
+- **0.00s → 0.56s (Impact) :** Fond noir profond (`#09090B`), faisceau scanner rouge rubis (`#DC2626` / `#E11D48`) et 5 rubans cinématiques centrés.
+- **0.52s → 1.65s (Révélation du Logo) :** Sceau QR centré, tracé laser blanc, tampon QR rouge (`1.00s`), coche d'impact (`1.32s`) + onde de choc.
+- **1.45s → 2.45s (Signature texte) :** Remontée vers le lockup complet : **OFIKA** + **DELIVERY** + *« Colis livré · Preuve blindée »*.
+- **2.50s → 5.00s (Hold cinématique) :** Reflet spéculaire + halo respirant rouge et tenue lisible jusqu'à `5.00 s`.
 - **Signature sonore (« Le Ta-Dum Ofika ») :**
-  1. `0.05s` : **Bip sec de scanner laser** (aigu, net, reconnaissable)
-  2. `0.40s` : **Sub-bass impact grave + claquement métallique** (type tampon qui se verrouille)
-  3. `1.30s` : **Note chaude afro-synthé grave-aiguë** (2 notes mémorables qui restent en tête)
+  1. `0.01s` : **Bip sec de scanner laser** + riser rubans (`0.02s`)
+  2. `1.00s` : **Snap du tampon QR**
+  3. `1.28s` : **Impact grave + queue longue** synchronisé sur la coche (`1.35s`)
 
 ---
 
@@ -102,22 +102,22 @@ Rythme conseillé : **4 vidéos par semaine** (Lundi, Mercredi, Vendredi, Dimanc
 
 ### Étape A — Préparation & Compétences
 - [x] **Tâche A.1 :** Valider la palette vidéo (Rouge `#DC2626` / `#E11D48` + Noir `#09090B` + Blanc `#FFFFFF` + Vert `#15803D`).
-- [x] **Tâche A.2 :** Créer le **Logo SVG Ofika Delivery** haute résolution (**Piste 01 — « Le Sceau QR »** validée : icône + versions horizontales claire/sombre dans `video-promo/assets/brand/`).
+- [x] **Tâche A.2 :** Créer le **Logo SVG Ofika Delivery** haute résolution (**Piste 03 — « Le Colis Blindé »** validée : icône + versions horizontales claire/sombre dans `video-promo/assets/brand/`).
 - [x] **Tâche A.3 :** Mode Voix Off validé (ta propre voix enregistrée + nettoyage `ffmpeg` + `Voiceover Carve`), et session HyperFrames connectée (`krsidoine7@gmail.com`).
 - [x] **Tâche A.4 :** Workflow validé (100% HyperFrames `.mp4`).
 - [x] **Tâche A.5 :** Compétences externes installées (`svg-logo-designer`, `logo-animation`, `real-sound`, `brandkit`).
 
-### Étape B — Fondation & Hook "Netflix" 3s (`ofika-sting-3s`)
-- [x] **Tâche B.1 :** Créer la composition réutilisable `ofika-sting-3s` (`1080×1920` vertical dans `video-promo/ofika-sting-3s/`).
-- [x] **Tâche B.2 :** Coder l'animation GSAP + SVG du logo retenu (faisceau rouge → rubans → Sceau QR → lockup + *« Colis livré. Preuve blindée. »*).
-- [x] **Tâche B.3 :** Assembler la signature sonore 3s (`sfx_003`, `sfx_001`, `sfx_004` + limiteur `-1.2 dBTP`).
-- [x] **Tâche B.4 :** Valider visuellement par `hyperframes check`, `hyperframes snapshot` + rendu MP4 `ofika-sting-3s-vertical.mp4`.
+### Étape B — Fondation & Hook "Netflix" 5s (`ofika-sting-5s`)
+- [x] **Tâche B.1 :** Créer la composition réutilisable `ofika-sting-5s` (`1080×1920` vertical dans `video-promo/ofika-sting-5s/`).
+- [x] **Tâche B.2 :** Coder l'animation GSAP + SVG du logo retenu (faisceau rouge → rubans → assemblage isométrique du **Colis Blindé** → lockup + *« Colis livré. Preuve blindée. »*).
+- [x] **Tâche B.3 :** Assembler la signature sonore 5s (`sfx_003`, `sfx_001`, `sfx_004` + limiteur `-1.2 dBTP`).
+- [x] **Tâche B.4 :** Valider visuellement par `hyperframes check`, `hyperframes snapshot` + rendu MP4 `ofika-sting-5s-vertical.mp4`.
 
 ### Étape C — Chaîne de fabrication unitaire par vidéo (`V1` → `V16`)
 Pour chaque vidéo :
 1. **`[Vx.1] Script & Timing` :** Verrouiller le texte exact voix off (~2,5 mots/s) et les mots géants à l'écran.
 2. **`[Vx.2] Voix Off & Pistes Audio` :** Nettoyer ton enregistrement `.wav`/`.mp3`, caler musique + SFX, appliquer **Voiceover Carve** (`hyperframes-audio`).
 3. **`[Vx.3] Captures & Visuels réels` :** Capturer les vrais écrans Ofika ou générer les visuels manquants.
-4. **`[Vx.4] Motion Design HyperFrames` :** Construire les scènes HTML/CSS/GSAP en `1080×1920` dans les safe zones (`168px → 1330px`) + sous-titres synchronisés + sting 3s en fin.
+4. **`[Vx.4] Motion Design HyperFrames` :** Construire les scènes HTML/CSS/GSAP en `1080×1920` centrées symétriquement + sous-titres synchronisés + sting 5s en fin.
 5. **`[Vx.5] Contrôle Qualité` :** Passer `hyperframes check --json`, `hyperframes keyframes`, lire les PNG de `snapshot` et vérifier `hyperframes audio`.
 6. **`[Vx.6] Rendu & Livraison` :** Preview Studio, puis rendu final `.mp4` prêt à poster.

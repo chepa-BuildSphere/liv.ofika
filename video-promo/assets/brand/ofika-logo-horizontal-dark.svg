@@ -1,21 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 180" width="680" height="180" role="img" aria-labelledby="ofika-dark-title ofika-dark-desc">
   <title id="ofika-dark-title">Ofika Delivery — Logo Horizontal (Fond Sombre)</title>
-  <desc id="ofika-dark-desc">Icône Le Sceau QR accompagnée du logotype Ofika Delivery sur fond sombre.</desc>
+  <desc id="ofika-dark-desc">Icône Le Colis Blindé accompagnée du logotype Ofika Delivery sur fond sombre.</desc>
   <g transform="translate(16, 16) scale(0.2890625)">
     <rect width="512" height="512" rx="108" fill="#18181B" />
-    <path
-      d="M156 108 H300 V156 H172 A16 16 0 0 0 156 172 V340 A16 16 0 0 0 172 356 H340 A16 16 0 0 0 356 340 V212 H404 V356 A48 48 0 0 1 356 404 H156 A48 48 0 0 1 108 356 V156 A48 48 0 0 1 156 108 Z"
-      fill="#FFFFFF"
-    />
-    <rect x="328" y="108" width="76" height="76" rx="16" fill="#DC2626" />
-    <path
-      d="M196 262 L242 308 L328 210"
-      fill="none"
-      stroke="#E11D48"
-      stroke-width="40"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
+    <polygon points="256,96 396,174 256,248 116,174" fill="#FFFFFF" />
+    <polygon points="222,115 290,152 256,171 188,134" fill="#DC2626" />
+    <polygon points="116,202 242,272 242,416 116,346" fill="#E4E4E7" />
+    <polygon points="396,202 270,272 270,416 396,346" fill="#DC2626" />
+    <path d="M300 314 L326 340 L368 282" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
   </g>
   <g transform="translate(190, 0)">
     <text x="0" y="84" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="60" font-weight="900" letter-spacing="-2" fill="#FFFFFF">OFIKA</text>

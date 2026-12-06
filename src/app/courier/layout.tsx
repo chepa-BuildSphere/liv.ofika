@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { OfikaMark } from "@/components/wordmark";
 import { PwaStatus } from "./pwa-status";
 
 export const viewport: Viewport = {
@@ -27,9 +28,12 @@ export default function CourierLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-5xl items-stretch gap-2">
           <Link
             href="/"
-            className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-[8px] bg-[#0a0a0a] px-3.5 text-base font-semibold tracking-tight text-white transition-opacity duration-150 hover:opacity-90 sm:h-12 sm:px-4 sm:text-lg"
+            className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[8px] bg-[#0a0a0a] px-3 text-base font-semibold tracking-tight text-white transition-opacity duration-150 hover:opacity-90 sm:h-12 sm:px-3.5 sm:text-lg"
           >
-            Ofika <span className="ml-1.5 text-[#ea580c]">Delivery</span>
+            <OfikaMark className="h-6 w-6 shrink-0" />
+            <span>
+              Ofika <span className="ml-1 text-[#ea580c]">Delivery</span>
+            </span>
           </Link>
 
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[8px] bg-[#e2e5ea] px-3.5 sm:px-5">

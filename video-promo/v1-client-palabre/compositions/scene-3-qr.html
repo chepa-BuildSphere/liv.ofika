@@ -18,43 +18,62 @@
           background: #ffffff;
           color: #0a0a0a;
           font-family: Inter, system-ui, sans-serif;
+          perspective: 1400px;
+        }
+        #s3-cam {
+          position: absolute;
+          inset: 0;
+          transform-origin: 50% 50%;
+        }
+        #s3-parallax-grid {
+          position: absolute;
+          inset: -120px;
+          background-image:
+            linear-gradient(to right, rgba(9, 9, 11, 0.038) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(9, 9, 11, 0.038) 1px, transparent 1px);
+          background-size: 76px 76px;
         }
         #s3-top-accent {
           position: absolute;
           top: 0;
           left: 0;
           right: 0;
-          height: 16px;
+          height: 8px;
           background: #dc2626;
+          transform-origin: 0% 50%;
+          z-index: 8;
         }
         #s3-safe {
           position: absolute;
-          top: 292px;
-          left: 124px;
-          right: 308px;
-          bottom: 885px;
+          top: 170px;
+          left: 88px;
+          right: 88px;
+          bottom: 720px;
           display: flex;
           flex-direction: column;
-          justify-content: flex-start;
-          gap: 22px;
+          justify-content: center;
+          gap: 24px;
           z-index: 5;
         }
         #s3-header {
           display: flex;
           flex-direction: column;
-          gap: 10px;
+          align-items: center;
+          text-align: center;
+          gap: 12px;
         }
         #s3-brand-tag {
           display: inline-flex;
-          align-self: flex-start;
+          align-self: center;
           align-items: center;
           gap: 10px;
           padding: 8px 18px;
-          border-radius: 12px;
+          border-radius: 6px;
           background: #09090b;
           color: #ffffff;
           font-size: 28px;
           font-weight: 800;
+          box-shadow: 0 10px 26px rgba(9, 9, 11, 0.14);
         }
         #s3-brand-red {
           color: #ef4444;
@@ -62,80 +81,34 @@
         #s3-title {
           margin: 0;
           font-family: "Archivo Black", Inter, sans-serif;
-          font-size: 56px;
+          font-size: 68px;
           font-weight: 900;
-          line-height: 1.04;
+          line-height: 1.02;
           letter-spacing: -0.03em;
           color: #09090b;
         }
         #s3-phone {
           background: #fafafa;
-          border: 3px solid #e4e4e7;
-          border-radius: 30px;
+          border: 2px solid #d4d4d8;
+          border-top: 5px solid #09090b;
+          border-radius: 10px;
           padding: 22px;
-          box-shadow: 0 28px 70px rgba(9, 9, 11, 0.14);
+          box-shadow: 0 24px 60px rgba(9, 9, 11, 0.12);
           display: flex;
           flex-direction: column;
-          gap: 18px;
+          gap: 16px;
         }
         #s3-browser-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 8px;
+          gap: 10px;
           padding: 12px 16px;
-          border-radius: 14px;
+          border-radius: 6px;
           background: #ffffff;
-          border: 1.5px solid #e4e4e7;
-          font-size: 28px;
-          font-weight: 700;
-          color: #52525b;
+          border: 1.5px solid #d4d4d8;
         }
-        #s3-no-app {
-          padding: 4px 12px;
-          border-radius: 999px;
-          background: #fef2f2;
-          color: #dc2626;
-          font-size: 28px;
-          font-weight: 800;
-          white-space: nowrap;
-        }
-        #s3-qr-stage {
-          position: relative;
-          background: #ffffff;
-          border: 2px solid #e4e4e7;
-          border-radius: 22px;
-          padding: 22px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 14px;
-          overflow: hidden;
-        }
-        #s3-qr-svg {
-          width: 248px;
-          height: 248px;
-          display: block;
-        }
-        #s3-scan-laser {
-          position: absolute;
-          left: 24px;
-          right: 24px;
-          top: 22px;
-          height: 6px;
-          border-radius: 999px;
-          background: #dc2626;
-          box-shadow: 0 0 24px rgba(220, 38, 38, 0.9);
-          z-index: 4;
-        }
-        #s3-qr-meta {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          width: 100%;
-          padding-top: 6px;
-        }
-        #s3-status-label {
+        #s3-courier-role {
           font-size: 28px;
           font-weight: 800;
           color: #09090b;
@@ -146,41 +119,115 @@
           font-weight: 800;
           color: #c2410c;
         }
+        #s3-qr-stage {
+          position: relative;
+          background: #ffffff;
+          border: 1.5px solid #d4d4d8;
+          border-radius: 8px;
+          padding: 22px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 16px;
+          overflow: hidden;
+        }
+        #s3-qr-target {
+          position: relative;
+          padding: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        #s3-qr-svg {
+          width: 264px;
+          height: 264px;
+          display: block;
+        }
+        #s3-scan-laser {
+          position: absolute;
+          left: 6px;
+          right: 6px;
+          top: 12px;
+          height: 5px;
+          border-radius: 2px;
+          background: #dc2626;
+          box-shadow: 0 0 22px 3px rgba(220, 38, 38, 0.78);
+          z-index: 4;
+        }
+        #s3-client-action {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 14px 18px;
+          border-radius: 6px;
+          background: #09090b;
+          color: #ffffff;
+        }
+        #s3-client-step {
+          font-size: 28px;
+          font-weight: 800;
+          color: #ffffff;
+        }
+        #s3-no-app {
+          padding: 4px 12px;
+          border-radius: 4px;
+          background: #dc2626;
+          color: #ffffff;
+          font-size: 28px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
       </style>
 
       <div id="root" data-composition-id="scene-3-qr" data-width="1080" data-height="1920">
         <div id="s3-top-accent"></div>
 
-        <div id="s3-safe">
-          <div id="s3-header">
-            <div id="s3-brand-tag">
-              Ofika <span id="s3-brand-red">Delivery</span>
+        <div id="s3-cam">
+          <div id="s3-parallax-grid" data-layout-allow-overflow></div>
+
+          <div id="s3-safe">
+            <div id="s3-header">
+              <div id="s3-brand-tag">
+                <svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true" style="display:block;flex-shrink:0;">
+                  <rect width="512" height="512" rx="108" fill="#18181B" />
+                  <polygon points="256,96 396,174 256,248 116,174" fill="#FFFFFF" />
+                  <polygon points="222,115 290,152 256,171 188,134" fill="#DC2626" />
+                  <polygon points="116,202 242,272 242,416 116,346" fill="#E4E4E7" />
+                  <polygon points="396,202 270,272 270,416 396,346" fill="#DC2626" />
+                  <path d="M300 314 L326 340 L368 282" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ofika <span id="s3-brand-red">Delivery</span></span>
+              </div>
+              <h2 id="s3-title">FINI LES PALABRES.</h2>
             </div>
-            <h2 id="s3-title">FINI LES PALABRES.</h2>
-          </div>
 
-          <div id="s3-phone">
-            <div id="s3-browser-bar">
-              <span>Chrome · Livreur</span>
-              <span id="s3-no-app">0 APPLI</span>
-            </div>
-
-            <div id="s3-qr-stage">
-              <div id="s3-scan-laser" data-layout-allow-overflow></div>
-              <svg id="s3-qr-svg" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="QR Code de livraison temporaire">
-                <rect width="21" height="21" fill="#FFFFFF" />
-                <path d="M1,1 h7 v7 h-7 z M2,2 v5 h5 v-5 z M3,3 h3 v3 h-3 z" fill="#09090B" />
-                <path d="M13,1 h7 v7 h-7 z M14,2 v5 h5 v-5 z M15,3 h3 v3 h-3 z" fill="#DC2626" />
-                <path d="M1,13 h7 v7 h-7 z M2,14 v5 h5 v-5 z M3,15 h3 v3 h-3 z" fill="#09090B" />
-                <path
-                  d="M9,1 h1 v1 h-1 z M11,1 h1 v2 h-1 z M9,3 h2 v1 h-2 z M10,5 h2 v2 h-2 z M1,9 h2 v1 h-2 z M4,9 h2 v2 h-2 z M7,9 h3 v1 h-3 z M11,9 h2 v2 h-2 z M14,9 h3 v1 h-3 z M18,9 h2 v2 h-2 z M2,11 h2 v1 h-2 z M6,11 h3 v1 h-3 z M13,11 h2 v2 h-2 z M16,11 h2 v1 h-2 z M9,13 h2 v2 h-2 z M12,13 h2 v1 h-2 z M15,13 h3 v2 h-3 z M19,13 h1 v2 h-1 z M10,16 h3 v2 h-3 z M14,16 h2 v1 h-2 z M17,16 h2 v3 h-2 z M9,19 h2 v1 h-2 z M13,19 h3 v1 h-3 z"
-                  fill="#09090B"
-                />
-              </svg>
-
-              <div id="s3-qr-meta">
-                <span id="s3-status-label">Statut : Arrivé</span>
+            <div id="s3-phone">
+              <div id="s3-browser-bar">
+                <span id="s3-courier-role">Écran Livreur · Arrivé</span>
                 <span id="s3-timer">03:00</span>
+              </div>
+
+              <div id="s3-qr-stage">
+                <div id="s3-qr-target">
+                  <div id="s3-scan-laser" data-layout-allow-overflow></div>
+                  <svg id="s3-qr-svg" viewBox="0 0 21 21" shape-rendering="crispEdges" role="img" aria-label="QR Code présenté par le livreur">
+                    <rect width="21" height="21" fill="#FFFFFF" />
+                    <path d="M1,1 h7 v7 h-7 z M2,2 v5 h5 v-5 z M3,3 h3 v3 h-3 z" fill="#09090B" />
+                    <path d="M13,1 h7 v7 h-7 z M14,2 v5 h5 v-5 z M15,3 h3 v3 h-3 z" fill="#DC2626" />
+                    <path d="M1,13 h7 v7 h-7 z M2,14 v5 h5 v-5 z M3,15 h3 v3 h-3 z" fill="#09090B" />
+                    <path
+                      d="M9,1 h1 v1 h-1 z M11,1 h1 v2 h-1 z M9,3 h2 v1 h-2 z M10,5 h2 v2 h-2 z M1,9 h2 v1 h-2 z M4,9 h2 v2 h-2 z M7,9 h3 v1 h-3 z M11,9 h2 v2 h-2 z M14,9 h3 v1 h-3 z M18,9 h2 v2 h-2 z M2,11 h2 v1 h-2 z M6,11 h3 v1 h-3 z M13,11 h2 v2 h-2 z M16,11 h2 v1 h-2 z M9,13 h2 v2 h-2 z M12,13 h2 v1 h-2 z M15,13 h3 v2 h-3 z M19,13 h1 v2 h-1 z M10,16 h3 v2 h-3 z M14,16 h2 v1 h-2 z M17,16 h2 v3 h-2 z M9,19 h2 v1 h-2 z M13,19 h3 v1 h-3 z"
+                      fill="#09090B"
+                    />
+                  </svg>
+                </div>
+
+                <div id="s3-client-action">
+                  <span id="s3-client-step">Le client scanne ce QR</span>
+                  <span id="s3-no-app">0 APPLI</span>
+                </div>
               </div>
             </div>
           </div>
@@ -188,50 +235,47 @@
       </div>
 
       <script>
+        const timerEl = document.getElementById("s3-timer");
+        const timerProxy = { sec: 180 };
         const tl = gsap.timeline({ paused: true });
 
-        tl.fromTo(
-          "#s3-header",
-          { y: 24, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.30, ease: "power4.out" },
-          0.08,
+        // Arrivée posée avec décélération nette + parallaxe doux
+        tl.fromTo("#s3-top-accent", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "power3.out" }, 0);
+        tl.fromTo("#s3-cam", { x: 90, scale: 0.94 }, { x: 0, scale: 1, duration: 0.65, ease: "expo.out" }, 0);
+        tl.fromTo("#s3-parallax-grid", { y: 30, x: 30 }, { y: -70, x: -45, duration: 8.35, ease: "none" }, 0);
+
+        tl.fromTo("#s3-header", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: "power3.out" }, 0.08);
+        tl.fromTo("#s3-phone", { y: 48, opacity: 0 }, { y: 0, opacity: 1, duration: 0.52, ease: "expo.out" }, 0.42);
+
+        // Chronomètre 03:00 -> 02:56
+        tl.to(
+          timerProxy,
+          {
+            sec: 176,
+            duration: 6.8,
+            ease: "none",
+            onUpdate: () => {
+              const s = Math.round(timerProxy.sec);
+              const m = String(Math.floor(s / 60)).padStart(2, "0");
+              const r = String(s % 60).padStart(2, "0");
+              if (timerEl) timerEl.textContent = `${m}:${r}`;
+            },
+          },
+          1.0,
         );
 
-        tl.fromTo(
-          "#s3-phone",
-          { y: 50, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.38, ease: "power3.out" },
-          0.45,
-        );
+        // Bandeau "Le client scanne ce QR · 0 APPLI" apparaît pile sur la phrase à 3.05s
+        tl.fromTo("#s3-client-action", { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.40, ease: "power3.out" }, 3.05);
 
-        tl.fromTo(
-          "#s3-no-app",
-          { scale: 0.7, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.25, ease: "back.out(1.8)" },
-          3.10,
-        );
+        // Balayage laser + zoom-in lent et maîtrisé vers le QR (4.65 -> 7.80s)
+        tl.to("#s3-cam", { scale: 1.09, y: -16, duration: 3.15, ease: "power2.inOut" }, 4.65);
+        tl.fromTo("#s3-scan-laser", { y: 0, opacity: 0 }, { y: 0, opacity: 1, duration: 0.14, ease: "none" }, 4.70)
+          .to("#s3-scan-laser", { y: 260, duration: 1.25, ease: "power2.inOut" }, 4.84)
+          .to("#s3-scan-laser", { y: 12, duration: 0.95, ease: "power2.inOut" }, 6.09)
+          .to("#s3-scan-laser", { opacity: 0, duration: 0.18, ease: "none" }, 7.05);
 
-        tl.fromTo(
-          "#s3-scan-laser",
-          { y: 0, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.14, ease: "none" },
-          4.70,
-        )
-          .to(
-            "#s3-scan-laser",
-            { y: 240, duration: 1.15, ease: "power2.inOut" },
-            4.84,
-          )
-          .to(
-            "#s3-scan-laser",
-            { y: 16, duration: 0.95, ease: "power2.inOut" },
-            5.99,
-          )
-          .to(
-            "#s3-scan-laser",
-            { opacity: 0, duration: 0.16, ease: "none" },
-            7.00,
-          );
+        // Zoom de sortie propre vers le code à 4 chiffres du client (7.85 -> 8.35s)
+        tl.to("#s3-cam", { scale: 1.22, y: -28, duration: 0.48, ease: "expo.in" }, 7.85);
 
         window.__timelines["scene-3-qr"] = tl;
       </script>

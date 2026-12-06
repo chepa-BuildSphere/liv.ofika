@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ofkFontVars } from "@/app/ofk-fonts";
+import { OfikaMark } from "@/components/wordmark";
 
 // Mise en page commune des pages légales (style minimaliste `.ofk-min`).
 export function LegalPage({
@@ -18,8 +19,11 @@ export function LegalPage({
     <div className={`ofk-min flex flex-col ${ofkFontVars}`}>
       <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex h-[60px] max-w-6xl items-center justify-between px-5 sm:px-8">
-          <Link href="/" className="ofk-serif text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
-            Ofika<span className="text-[var(--accent)]">.</span>
+          <Link href="/" className="ofk-serif inline-flex items-center gap-2.5 text-[26px] leading-none tracking-[-0.02em] text-[var(--ink)]">
+            <OfikaMark className="h-7 w-7 shrink-0" />
+            <span>
+              Ofika<span className="text-[var(--accent)]">.</span>
+            </span>
           </Link>
           <nav aria-label="Pages légales" className="flex gap-5 text-sm">
             <Link href="/terms" className="ofk-navlink">Conditions</Link>

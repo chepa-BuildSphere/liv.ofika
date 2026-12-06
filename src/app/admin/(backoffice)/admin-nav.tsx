@@ -10,6 +10,7 @@ import {
   LogOutIcon,
   ShieldCheckIcon,
 } from "@/components/icons";
+import { OfikaMark } from "@/components/wordmark";
 
 interface AdminNavProps {
   adminName: string;
@@ -49,11 +50,14 @@ export function AdminSidebarNav({ adminName, logoutAction }: AdminNavProps) {
               )}
             </svg>
           </button>
-          <div>
-            <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
-              Super Admin
-            </span>
-            <span className="text-xs font-bold text-[#111111]">Ofika Platform</span>
+          <div className="flex items-center gap-2">
+            <OfikaMark className="h-7 w-7 shrink-0" />
+            <div>
+              <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">
+                Super Admin
+              </span>
+              <span className="text-xs font-bold text-[#111111]">Ofika Platform</span>
+            </div>
           </div>
         </div>
 
@@ -134,10 +138,8 @@ export function AdminSidebarNav({ adminName, logoutAction }: AdminNavProps) {
           {/* Logo & Badge Super Admin */}
           <div className="border-b border-[#EAEAEA] pb-5">
             <Link href="/admin" className="group block">
-              <div className="flex items-center gap-2">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111111] text-white font-black text-sm shadow-xs">
-                  O
-                </span>
+              <div className="flex items-center gap-2.5">
+                <OfikaMark className="h-8 w-8 shrink-0" />
                 <div>
                   <span className="font-extrabold tracking-tight text-base text-[#111111] group-hover:text-[#C2410C] transition-colors">
                     OFIKA

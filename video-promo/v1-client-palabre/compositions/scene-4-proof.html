@@ -18,48 +18,80 @@
           background: #ffffff;
           color: #0a0a0a;
           font-family: Inter, system-ui, sans-serif;
+          perspective: 1400px;
+        }
+        #s4-cam {
+          position: absolute;
+          inset: 0;
+          transform-origin: 50% 45%;
+        }
+        #s4-parallax-grid {
+          position: absolute;
+          inset: -120px;
+          background-image:
+            linear-gradient(to right, rgba(9, 9, 11, 0.035) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(9, 9, 11, 0.035) 1px, transparent 1px);
+          background-size: 76px 76px;
         }
         #s4-safe {
           position: absolute;
-          top: 292px;
-          left: 124px;
-          right: 308px;
-          bottom: 885px;
+          top: 170px;
+          left: 88px;
+          right: 88px;
+          bottom: 720px;
           display: flex;
           flex-direction: column;
-          justify-content: flex-start;
-          gap: 20px;
+          align-items: center;
+          justify-content: center;
+          gap: 24px;
           z-index: 5;
         }
         #s4-kicker {
           display: inline-flex;
-          align-self: flex-start;
-          padding: 8px 18px;
-          border-radius: 999px;
+          align-self: center;
+          align-items: center;
+          gap: 10px;
+          padding: 9px 20px;
+          border-radius: 4px;
           background: #fff7ed;
-          border: 2px solid #fed7aa;
+          border: 1.5px solid #fdba74;
+          border-left: 5px solid #ea580c;
           color: #c2410c;
           font-size: 28px;
           font-weight: 800;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
+        }
+        #s4-stage {
+          position: relative;
+          width: 100%;
+          height: 640px;
+        }
+        .s4-stack {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 22px;
         }
         #s4-code-card {
           background: #fff7ed;
-          border: 3px solid #ea580c;
-          border-radius: 26px;
-          padding: 26px 22px;
+          border: 2px solid #ea580c;
+          border-top: 6px solid #ea580c;
+          border-radius: 10px;
+          padding: 32px 26px;
           text-align: center;
-          box-shadow: 0 24px 60px rgba(194, 65, 12, 0.16);
+          box-shadow: 0 22px 54px rgba(194, 65, 12, 0.12);
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 14px;
+          gap: 18px;
         }
         #s4-code-label {
           font-size: 28px;
           font-weight: 800;
-          letter-spacing: 0.02em;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
           color: #c2410c;
         }
@@ -67,21 +99,30 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: 14px;
+          gap: 16px;
+        }
+        .s4-digit-mask {
+          overflow: hidden;
+          border-radius: 6px;
         }
         .s4-digit {
-          width: 96px;
-          height: 112px;
-          border-radius: 18px;
+          width: 118px;
+          height: 134px;
+          border-radius: 6px;
           background: #ffffff;
-          border: 2.5px solid #e4e4e7;
+          border: 2px solid #d4d4d8;
           display: flex;
           align-items: center;
           justify-content: center;
           font-family: "JetBrains Mono", monospace;
-          font-size: 64px;
+          font-size: 76px;
           font-weight: 800;
           color: #09090b;
+        }
+        #s4-countdown-row {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
         }
         #s4-countdown {
           font-family: "JetBrains Mono", monospace;
@@ -89,190 +130,252 @@
           font-weight: 700;
           color: #52525b;
         }
+        #s4-noncopy-tag {
+          padding: 5px 12px;
+          border-radius: 4px;
+          background: #09090b;
+          color: #ffffff;
+          font-size: 28px;
+          font-weight: 800;
+          letter-spacing: 0.03em;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
         #s4-signals {
           display: flex;
           flex-direction: column;
           gap: 12px;
         }
         .s4-signal-row {
+          position: relative;
+          overflow: hidden;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 16px 20px;
-          border-radius: 18px;
+          padding: 18px 24px;
+          border-radius: 6px;
           background: #fafafa;
-          border: 2px solid #e4e4e7;
+          border: 1.5px solid #d4d4d8;
+          border-left: 5px solid #15803d;
           font-size: 28px;
           font-weight: 700;
           color: #09090b;
+        }
+        .s4-signal-bar {
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          height: 3px;
+          width: 100%;
+          background: #15803d;
+          transform-origin: 0% 50%;
         }
         .s4-signal-ok {
           color: #15803d;
           font-weight: 800;
         }
         #s4-delivered-banner {
+          position: relative;
           background: #f0fdf4;
-          border: 3px solid #15803d;
-          border-radius: 24px;
-          padding: 24px;
+          border: 2.5px solid #15803d;
+          border-radius: 10px;
+          padding: 32px 26px;
           text-align: center;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 8px;
+          gap: 10px;
+          box-shadow: 0 20px 48px rgba(21, 128, 61, 0.12);
+        }
+        #s4-delivered-head {
+          display: flex;
+          align-items: center;
+          gap: 14px;
         }
         #s4-delivered-title {
           font-family: "Archivo Black", Inter, sans-serif;
-          font-size: 40px;
+          font-size: 46px;
           color: #15803d;
           line-height: 1.08;
         }
         #s4-delivered-sub {
-          font-size: 28px;
+          font-size: 30px;
           font-weight: 700;
           color: #09090b;
         }
         #s4-offer-card {
+          position: relative;
+          overflow: hidden;
           background: #09090b;
           color: #ffffff;
-          border-radius: 26px;
-          padding: 28px;
-          border-top: 8px solid #dc2626;
+          border-radius: 10px;
+          padding: 34px 30px;
+          border-top: 6px solid #dc2626;
           display: flex;
           flex-direction: column;
-          gap: 16px;
+          align-items: center;
+          text-align: center;
+          gap: 20px;
+          box-shadow: 0 24px 60px rgba(9, 9, 11, 0.22);
+        }
+        #s4-offer-sheen {
+          position: absolute;
+          top: -40px;
+          left: -180px;
+          width: 110px;
+          height: 380px;
+          background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.15) 50%, transparent 100%);
+          transform: rotate(22deg);
+          pointer-events: none;
         }
         #s4-offer-line1 {
           font-family: "Archivo Black", Inter, sans-serif;
-          font-size: 40px;
-          line-height: 1.1;
+          font-size: 44px;
+          line-height: 1.14;
           color: #ffffff;
         }
         #s4-offer-accent {
           color: #ef4444;
         }
         #s4-offer-cta {
-          align-self: flex-start;
-          padding: 12px 22px;
-          border-radius: 14px;
+          align-self: center;
+          padding: 15px 30px;
+          border-radius: 4px;
           background: #dc2626;
           color: #ffffff;
-          font-size: 28px;
+          font-size: 30px;
           font-weight: 900;
+          letter-spacing: 0.02em;
         }
       </style>
 
       <div id="root" data-composition-id="scene-4-proof" data-width="1080" data-height="1920">
-        <div id="s4-safe">
-          <div id="s4-kicker">PAGE CLIENT · 0 COMPTE</div>
+        <div id="s4-cam">
+          <div id="s4-parallax-grid" data-layout-allow-overflow></div>
 
-          <div id="s4-code-card">
-            <div id="s4-code-label">DONNEZ CE CODE AU LIVREUR</div>
-            <div id="s4-digits">
-              <div id="s4-d1" class="s4-digit">4</div>
-              <div id="s4-d2" class="s4-digit">8</div>
-              <div id="s4-d3" class="s4-digit">2</div>
-              <div id="s4-d4" class="s4-digit">9</div>
-            </div>
-            <div id="s4-countdown">Valable 02:56 · Non copiable</div>
-          </div>
+          <div id="s4-safe">
+            <div id="s4-kicker">ÉCRAN CLIENT · 0 COMPTE</div>
 
-          <div id="s4-signals">
-            <div id="s4-sig-gps" class="s4-signal-row">
-              <span>Position GPS client</span>
-              <span class="s4-signal-ok">Enregistrée</span>
-            </div>
-            <div id="s4-sig-dev" class="s4-signal-row">
-              <span>Empreinte appareil</span>
-              <span class="s4-signal-ok">Verrouillée</span>
-            </div>
-          </div>
+            <div id="s4-stage">
+              <div id="s4-verify-stack" class="s4-stack">
+                <div id="s4-code-card">
+                  <div id="s4-code-label">DONNEZ CE CODE AU LIVREUR</div>
+                  <div id="s4-digits">
+                    <div class="s4-digit-mask"><div id="s4-d1" class="s4-digit">4</div></div>
+                    <div class="s4-digit-mask"><div id="s4-d2" class="s4-digit">8</div></div>
+                    <div class="s4-digit-mask"><div id="s4-d3" class="s4-digit">2</div></div>
+                    <div class="s4-digit-mask"><div id="s4-d4" class="s4-digit">9</div></div>
+                  </div>
+                  <div id="s4-countdown-row">
+                    <span id="s4-countdown">Valable 02:56</span>
+                    <span id="s4-noncopy-tag">NON COPIABLE</span>
+                  </div>
+                </div>
 
-          <div id="s4-delivered-banner">
-            <div id="s4-delivered-title">LIVRÉ · PREUVE BLINDÉE</div>
-            <div id="s4-delivered-sub">Impossible de contester</div>
-          </div>
+                <div id="s4-signals">
+                  <div id="s4-sig-gps" class="s4-signal-row">
+                    <span>GPS · 5.348°N, 4.027°W</span>
+                    <span class="s4-signal-ok">Enregistré</span>
+                    <div id="s4-bar-gps" class="s4-signal-bar"></div>
+                  </div>
+                  <div id="s4-sig-dev" class="s4-signal-row">
+                    <span>Empreinte appareil</span>
+                    <span class="s4-signal-ok">Verrouillée</span>
+                    <div id="s4-bar-dev" class="s4-signal-bar"></div>
+                  </div>
+                </div>
+              </div>
 
-          <div id="s4-offer-card">
-            <div id="s4-offer-line1">
-              0 F ABONNEMENT · <span id="s4-offer-accent">0 F RETOURS</span>
+              <div id="s4-payoff-stack" class="s4-stack">
+                <div id="s4-delivered-banner">
+                  <div id="s4-delivered-head">
+                    <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+                      <rect x="2" y="2" width="38" height="38" rx="6" fill="#15803D" />
+                      <path
+                        id="s4-check-svg"
+                        d="M11 21 L18 28 L31 14"
+                        fill="none"
+                        stroke="#FFFFFF"
+                        stroke-width="4.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        pathLength="1"
+                        stroke-dasharray="1 1.2"
+                        stroke-dashoffset="1.02"
+                      />
+                    </svg>
+                    <div id="s4-delivered-title">LIVRÉ · PREUVE BLINDÉE</div>
+                  </div>
+                  <div id="s4-delivered-sub">Impossible de contester</div>
+                </div>
+
+                <div id="s4-offer-card">
+                  <div id="s4-offer-sheen" data-layout-allow-overflow></div>
+                  <div id="s4-offer-line1">
+                    0 F ABONNEMENT · <span id="s4-offer-accent">0 F RETOURS</span>
+                  </div>
+                  <div id="s4-offer-cta">Paie au livré · ofika.ci</div>
+                </div>
+              </div>
             </div>
-            <div id="s4-offer-cta">Paie au livré · ofika.ci</div>
           </div>
         </div>
       </div>
 
       <script>
+        const c4El = document.getElementById("s4-countdown");
+        const c4Proxy = { sec: 176 };
         const tl = gsap.timeline({ paused: true });
 
-        tl.fromTo(
-          "#s4-code-card",
-          { y: 36, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.34, ease: "power3.out" },
-          0.08,
-        );
+        // Dézoom d'entrée calme depuis le QR scan -> stabilisation -> zoom doux final
+        tl.fromTo("#s4-cam", { scale: 1.15 }, { scale: 1, duration: 0.64, ease: "expo.out" }, 0)
+          .to("#s4-cam", { scale: 1.03, duration: 0.60, ease: "power2.out" }, 0.66)
+          .to("#s4-cam", { scale: 1.00, duration: 0.60, ease: "power2.out" }, 5.95)
+          .to("#s4-cam", { scale: 1.14, duration: 0.45, ease: "expo.in" }, 12.30);
 
+        tl.fromTo("#s4-parallax-grid", { y: 30 }, { y: -90, duration: 12.75, ease: "none" }, 0);
+
+        tl.fromTo("#s4-code-card", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 0.06);
         tl.fromTo(
           ".s4-digit",
-          { scale: 0.65, opacity: 0 },
-          { scale: 1, opacity: 1, duration: 0.24, stagger: 0.09, ease: "back.out(1.7)" },
-          0.38,
-        );
-
-        tl.fromTo(
-          "#s4-sig-gps",
-          { x: -30, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.28, ease: "power3.out" },
-          3.15,
-        ).fromTo(
-          "#s4-sig-dev",
-          { x: -30, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.28, ease: "power3.out" },
-          3.95,
+          { yPercent: 105, opacity: 0 },
+          { yPercent: 0, opacity: 1, duration: 0.34, stagger: 0.08, ease: "power3.out" },
+          0.36,
         );
 
         tl.to(
-          "#s4-signals",
-          { opacity: 0, y: -14, duration: 0.20, ease: "power2.in" },
-          5.70,
+          c4Proxy,
+          {
+            sec: 171,
+            duration: 5.0,
+            ease: "none",
+            onUpdate: () => {
+              const s = Math.round(c4Proxy.sec);
+              const m = String(Math.floor(s / 60)).padStart(2, "0");
+              const r = String(s % 60).padStart(2, "0");
+              if (c4El) c4El.textContent = `Valable ${m}:${r}`;
+            },
+          },
+          0.60,
         );
 
-        tl.fromTo(
-          "#s4-delivered-banner",
-          { y: -120, scale: 0.9, opacity: 0 },
-          { y: -155, scale: 1, opacity: 1, duration: 0.32, ease: "back.out(1.7)" },
-          5.95,
-        );
+        tl.fromTo("#s4-sig-gps", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 3.10)
+          .fromTo("#s4-bar-gps", { scaleX: 0 }, { scaleX: 1, duration: 0.50, ease: "power3.out" }, 3.18);
 
-        tl.to(
-          "#s4-code-card",
-          { opacity: 0, y: -20, duration: 0.22, ease: "power2.in" },
-          7.35,
-        );
+        tl.fromTo("#s4-sig-dev", { x: -50, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: "power3.out" }, 3.90)
+          .fromTo("#s4-bar-dev", { scaleX: 0 }, { scaleX: 1, duration: 0.50, ease: "power3.out" }, 3.98);
 
-        tl.to(
-          "#s4-delivered-banner",
-          { y: -380, duration: 0.32, ease: "power3.inOut" },
-          7.45,
-        );
+        // Bascule propre vers LIVRÉ · PREUVE BLINDÉE
+        tl.to("#s4-verify-stack", { opacity: 0, y: -20, duration: 0.24, ease: "power2.in" }, 5.70);
+        tl.fromTo("#s4-delivered-banner", { scale: 1.06, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.40, ease: "power3.out" }, 5.92);
+        tl.fromTo("#s4-check-svg", { strokeDashoffset: 1.02 }, { strokeDashoffset: 0, duration: 0.34, ease: "power3.out" }, 5.98);
 
-        tl.fromTo(
-          "#s4-offer-card",
-          { y: -320, opacity: 0 },
-          { y: -360, opacity: 1, duration: 0.34, ease: "power4.out" },
-          7.62,
-        );
+        // Offre 0 F abonnement / 0 F retours + reflet léger + mise en avant CTA
+        tl.fromTo("#s4-offer-card", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44, ease: "expo.out" }, 7.52);
+        tl.fromTo("#s4-offer-sheen", { x: 0, opacity: 0 }, { x: 1120, opacity: 0.9, duration: 0.85, ease: "power2.inOut" }, 8.35);
 
-        // Punch actif sur le bouton CTA à 9.6s (28.85s absolu : "tu paies juste quand c'est livré")
-        tl.to(
-          "#s4-offer-cta",
-          { scale: 1.06, duration: 0.22, ease: "power2.out" },
-          9.60,
-        ).to(
-          "#s4-offer-cta",
-          { scale: 1, duration: 0.24, ease: "power2.inOut" },
-          9.85,
-        );
+        tl.to("#s4-offer-cta", { scale: 1.045, duration: 0.22, ease: "power2.out" }, 9.60)
+          .to("#s4-offer-cta", { scale: 1, duration: 0.28, ease: "power2.out" }, 9.82);
 
         window.__timelines["scene-4-proof"] = tl;
       </script>

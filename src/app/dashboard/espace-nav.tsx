@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { useEspaceOnboarding } from "@/components/onboarding/espace-onboarding-provider";
+import { OfikaMark } from "@/components/wordmark";
 import {
   TrendingUpIcon,
   PackageIcon,
@@ -369,8 +370,9 @@ export function EspaceSidebarNav({
                   <span className="block font-extrabold tracking-tight text-sm text-[#111111] truncate group-hover:text-[#C2410C] transition-colors">
                     {companyName}
                   </span>
-                  <span className="block font-mono text-[9px] font-bold uppercase tracking-wider text-[#787774]">
-                    Ofika Entreprise
+                  <span className="flex items-center gap-1 font-mono text-[9px] font-bold uppercase tracking-wider text-[#787774]">
+                    <OfikaMark className="h-3.5 w-3.5 shrink-0" />
+                    <span>Ofika Entreprise</span>
                   </span>
                 </div>
               </div>
